@@ -139,7 +139,7 @@ const DEFAULT_STATE: StudioState = {
   tracking: 0,
   distress: 62,
   slices: 46,
-  date: "二月 二十八日",
+  date: "十二月 三十一日",
   dateX: 150,
   dateY: 66,
   dialogue: "那是一片白，是纯粹的人造白——但那光里没有力量，没有实质可信。那里没有任何能触动我的东西。它就像不存在一样。",
@@ -498,12 +498,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v6");
+    const saved = window.localStorage.getItem("signal-archive-v7");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
     } catch {
-      window.localStorage.removeItem("signal-archive-v6");
+      window.localStorage.removeItem("signal-archive-v7");
     }
   }, []);
 
@@ -537,7 +537,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v6", JSON.stringify(state));
+    window.localStorage.setItem("signal-archive-v7", JSON.stringify(state));
   };
 
   const exportCurrent = () => {
