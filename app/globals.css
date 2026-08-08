@@ -511,6 +511,18 @@ input[type="range"]::-webkit-slider-thumb {
   display: none;
 }
 
+.site-corner-logo {
+  position: fixed;
+  z-index: 2;
+  left: var(--outer-x);
+  bottom: 20px;
+  width: clamp(178px, 11.5vw, 226px);
+  height: auto;
+  opacity: 0.84;
+  pointer-events: none;
+  user-select: none;
+}
+
 @media (max-width: 1250px) {
   .game-layout {
     grid-template-columns: 210px minmax(480px, 1fr) 330px;
@@ -527,6 +539,10 @@ input[type="range"]::-webkit-slider-thumb {
 
   .settings-pane {
     padding-left: 24px;
+  }
+
+  .site-corner-logo {
+    left: 32px;
   }
 }
 
@@ -589,6 +605,13 @@ input[type="range"]::-webkit-slider-thumb {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 36px;
   }
+
+  .site-corner-logo {
+    position: static;
+    display: block;
+    width: 210px;
+    margin: 0 24px 30px;
+  }
 }
 
 @media (max-width: 620px) {
@@ -617,6 +640,11 @@ input[type="range"]::-webkit-slider-thumb {
 
   .mode-menu button small {
     display: none;
+  }
+
+  .site-corner-logo {
+    width: 190px;
+    margin-inline: 20px;
   }
 
   .preview-heading > span {

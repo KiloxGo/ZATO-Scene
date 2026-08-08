@@ -715,6 +715,11 @@ export default function Home() {
         </aside>
       </section>
 
+      <img
+        className="site-corner-logo"
+        src="/brand/zato-game-scene-generator.png"
+        alt="Z.A.T.O. Game Scene Generator"
+      />
       <input ref={fileRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={choosePhoto} />
     </main>
   );
