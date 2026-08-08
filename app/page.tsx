@@ -527,13 +527,36 @@ export default function Home() {
     return () => window.cancelAnimationFrame(frame);
   }, [mode, state, imageData, fontReady]);
 
+  const loadImageBlob = (blob: Blob) => {
+    const reader = new FileReader();
+    reader.onload = () => setImageData(String(reader.result));
+    reader.readAsDataURL(blob);
+  };
+
   const choosePhoto = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setImageData(String(reader.result));
-    reader.readAsDataURL(file);
+    loadImageBlob(file);
     event.target.value = "";
+  };
+
+  const readClipboardImage = async () => {
+    if (!navigator.clipboard?.read) {
+      window.alert("当前浏览器不支持读取剪贴板图片。");
+      return;
+    }
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const imageType = item.types.find((type) => type.startsWith("image/"));
+        if (!imageType) continue;
+        loadImageBlob(await item.getType(imageType));
+        return;
+      }
+      window.alert("剪贴板中没有图片。");
+    } catch {
+      window.alert("无法读取剪贴板图片，请允许浏览器访问剪贴板。");
+    }
   };
 
   const save = () => {
@@ -573,9 +596,12 @@ export default function Home() {
           <div className={`canvas-frame mode-${mode}`}>
             <canvas ref={canvasRef} width={STAGE.width} height={STAGE.height} aria-label={`${activeMode.label}预览`} />
             {!imageData && mode !== "episode" && (
-              <button className="empty-signal" onClick={() => fileRef.current?.click()}>
-                <strong>选择图片</strong>
-              </button>
+              <div className="empty-picker">
+                <button className="empty-picker-file" onClick={() => fileRef.current?.click()}>选择图片</button>
+                <button className="empty-picker-clipboard" aria-label="读取剪贴板图片" title="读取剪贴板图片" onClick={readClipboardImage}>
+                  <span className="clipboard-icon" aria-hidden="true" />
+                </button>
+              </div>
             )}
           </div>
         </section>
