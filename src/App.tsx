@@ -146,7 +146,7 @@ const DEFAULT_STATE: StudioState = {
   title: "MARINA",
   titleSize: 230,
   tracking: 0,
-  distress: 62,
+  distress: 20,
   slices: 46,
   date: "十二月 三十一日",
   dateX: 150,
