@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Zato Courier";
+  src: url("/fonts/zato-cour.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --black: #030303;

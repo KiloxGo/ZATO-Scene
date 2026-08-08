@@ -66,10 +66,10 @@ const DEFAULT_STATE: StudioState = {
   cropY: 50,
   episode: "2",
   title: "MARINA",
-  titleSize: 154,
-  tracking: 2,
-  distress: 58,
-  slices: 42,
+  titleSize: 230,
+  tracking: 0,
+  distress: 62,
+  slices: 46,
   date: "二月 二十八日",
   dateX: 150,
   dateY: 55,
@@ -191,12 +191,18 @@ function processBackground(image: HTMLImageElement, state: StudioState) {
   return source;
 }
 
+const TITLE_X_SCALE = 0.87;
+
+function trackedWidth(ctx: CanvasRenderingContext2D, text: string, tracking: number) {
+  return Array.from(text).reduce((sum, character) => sum + ctx.measureText(character).width, 0)
+    + Math.max(0, Array.from(text).length - 1) * tracking;
+}
+
 function fitTitleFont(ctx: CanvasRenderingContext2D, title: string, preferredSize: number, tracking: number) {
   let size = preferredSize;
   while (size > 54) {
-    ctx.font = `900 ${size}px Arial Black, Arial, sans-serif`;
-    const width = ctx.measureText(title).width + Math.max(0, title.length - 1) * tracking;
-    if (width <= 900) break;
+    ctx.font = `${size}px "Arial Black", Arial, sans-serif`;
+    if (trackedWidth(ctx, title, tracking) * TITLE_X_SCALE <= 900) break;
     size -= 2;
   }
   return size;
@@ -205,14 +211,13 @@ function fitTitleFont(ctx: CanvasRenderingContext2D, title: string, preferredSiz
 function drawTrackedText(
   ctx: CanvasRenderingContext2D,
   text: string,
-  centerX: number,
+  startX: number,
   baseline: number,
   tracking: number,
 ) {
   const characters = Array.from(text);
   const widths = characters.map((char) => ctx.measureText(char).width);
-  const total = widths.reduce((sum, value) => sum + value, 0) + Math.max(0, characters.length - 1) * tracking;
-  let x = centerX - total / 2;
+  let x = startX;
   characters.forEach((char, index) => {
     ctx.fillText(char, x, baseline);
     x += widths[index] + tracking;
@@ -226,13 +231,21 @@ function createEpisodeLayer(state: StudioState) {
   const cleanCtx = clean.getContext("2d")!;
   const title = (state.title || "UNTITLED").toUpperCase();
   const fontSize = fitTitleFont(cleanCtx, title, state.titleSize, state.tracking);
+  cleanCtx.font = `${fontSize}px "Arial Black", Arial, sans-serif`;
+  const rawTitleWidth = trackedWidth(cleanCtx, title, state.tracking);
+  const titleWidth = rawTitleWidth * TITLE_X_SCALE;
+  const titleLeft = (STAGE.width - titleWidth) / 2;
+  const episodeLabel = `[EPISODE ${state.episode || "0"}]`;
   cleanCtx.fillStyle = "#f6f6f4";
-  cleanCtx.textAlign = "center";
-  cleanCtx.font = "24px 'Courier New', ui-monospace, monospace";
-  cleanCtx.fillText(`[EPISODE ${state.episode || "0"}]`, 320, 245);
   cleanCtx.textAlign = "left";
-  cleanCtx.font = `900 ${fontSize}px Arial Black, Arial, sans-serif`;
-  drawTrackedText(cleanCtx, title, 640, 430, state.tracking);
+  cleanCtx.font = "30px 'Zato Courier', 'Courier New', monospace";
+  drawTrackedText(cleanCtx, episodeLabel, titleLeft + 5, 253, 2.4);
+  cleanCtx.save();
+  cleanCtx.translate(titleLeft, 0);
+  cleanCtx.scale(TITLE_X_SCALE, 1);
+  cleanCtx.font = `${fontSize}px "Arial Black", Arial, sans-serif`;
+  drawTrackedText(cleanCtx, title, 0, 442, state.tracking);
+  cleanCtx.restore();
 
   const damaged = document.createElement("canvas");
   damaged.width = STAGE.width;
@@ -243,25 +256,35 @@ function createEpisodeLayer(state: StudioState) {
   const random = seeded(9137 + state.distress * 31 + title.length);
   const damageCount = Math.round(state.distress * 4.8);
   for (let i = 0; i < damageCount; i += 1) {
-    const x = 185 + random() * 910;
+    const x = titleLeft + random() * titleWidth;
     const y = 278 + random() * 165;
     const wide = random() > 0.76;
     ctx.fillRect(x, y, wide ? 12 + random() * 42 : 1 + random() * 8, 1 + random() * 5);
   }
-  for (let x = 190; x < 1090; x += 6 + Math.round(random() * 12)) {
+  for (let x = titleLeft; x < titleLeft + titleWidth; x += 6 + Math.round(random() * 12)) {
     if (random() < state.distress / 120) {
       ctx.fillRect(x, 420 - random() * 12, 2 + random() * 8, 18 + random() * 16);
     }
   }
+  cleanCtx.font = "30px 'Zato Courier', 'Courier New', monospace";
+  const labelWidth = trackedWidth(cleanCtx, episodeLabel, 2.4);
+  for (let i = 0; i < Math.round(state.distress * 0.55); i += 1) {
+    ctx.fillRect(titleLeft + 5 + random() * labelWidth, 226 + random() * 29, 1 + random() * 5, 1 + random() * 2);
+  }
   ctx.globalCompositeOperation = "source-over";
 
-  const slices = Math.max(0, Math.round(state.slices / 22));
+  const distressedSource = document.createElement("canvas");
+  distressedSource.width = STAGE.width;
+  distressedSource.height = STAGE.height;
+  distressedSource.getContext("2d")!.drawImage(damaged, 0, 0);
+  const slices = Math.max(0, Math.round(state.slices / 16));
+  const sliceRows = [301, 358, 421, 333, 397];
   for (let i = 0; i < slices; i += 1) {
-    const y = 310 + random() * 112;
+    const y = sliceRows[i % sliceRows.length] + (random() - 0.5) * 5;
     const height = 2 + random() * 8;
     const shift = (random() - 0.5) * state.slices * 0.55;
-    ctx.clearRect(150, y, 980, height);
-    ctx.drawImage(clean, 150, y, 980, height, 150 + shift, y, 980, height);
+    ctx.clearRect(titleLeft - 15, y, titleWidth + 30, height);
+    ctx.drawImage(distressedSource, 0, y, STAGE.width, height, shift, y, STAGE.width, height);
   }
   return damaged;
 }
@@ -387,6 +410,7 @@ export default function Home() {
   const [state, setState] = useState<StudioState>(DEFAULT_STATE);
   const [imageData, setImageData] = useState<string | null>(null);
   const [status, setStatus] = useState("等待照片");
+  const [fontReady, setFontReady] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -396,13 +420,17 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v2");
+    document.fonts.load("30px 'Zato Courier'").finally(() => setFontReady(true));
+  }, []);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("signal-archive-v3");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
       setStatus("已恢复上次参数");
     } catch {
-      window.localStorage.removeItem("signal-archive-v2");
+      window.localStorage.removeItem("signal-archive-v3");
     }
   }, []);
 
@@ -425,7 +453,7 @@ export default function Home() {
       if (canvasRef.current) renderCanvas(canvasRef.current, imageRef.current, mode, state);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [mode, state, imageData]);
+  }, [mode, state, imageData, fontReady]);
 
   const choosePhoto = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -437,7 +465,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v2", JSON.stringify(state));
+    window.localStorage.setItem("signal-archive-v3", JSON.stringify(state));
     setStatus("参数已保存在本机");
   };
 
@@ -553,7 +581,7 @@ export default function Home() {
               </section>
               <section className="settings-section sliders">
                 <h2>字形破坏</h2>
-                <Slider label="字号" value={state.titleSize} min={70} max={190} suffix=" px" onChange={(value) => update("titleSize", value)} />
+                <Slider label="字号" value={state.titleSize} min={120} max={270} suffix=" px" onChange={(value) => update("titleSize", value)} />
                 <Slider label="字距" value={state.tracking} min={-4} max={18} suffix=" px" onChange={(value) => update("tracking", value)} />
                 <Slider label="油墨磨损" value={state.distress} onChange={(value) => update("distress", value)} />
                 <Slider label="水平错片" value={state.slices} onChange={(value) => update("slices", value)} />
