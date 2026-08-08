@@ -1,117 +1,88 @@
 "use client";
 
-import {
-  ChangeEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 
-type Tab = "scene" | "background" | "title" | "date" | "dialogue" | "export";
-type LayoutMode = "archive" | "fullscreen";
-type PresetName = keyof typeof PRESETS;
+type Mode = "background" | "episode" | "dialogue";
+type PaletteName = keyof typeof PALETTES;
 
 type StudioState = {
-  layout: LayoutMode;
-  preset: PresetName;
-  blur: number;
-  levels: number;
-  edge: number;
+  palette: PaletteName;
+  exposure: number;
+  contrast: number;
+  threshold: number;
   grain: number;
-  bloom: number;
-  snow: number;
-  showTitle: boolean;
+  edge: number;
+  blur: number;
+  zoom: number;
+  cropX: number;
+  cropY: number;
   episode: string;
   title: string;
-  titleX: number;
-  titleY: number;
+  titleSize: number;
+  tracking: number;
   distress: number;
-  slice: number;
-  showDate: boolean;
+  slices: number;
   date: string;
-  dateMeta: string;
   dateX: number;
   dateY: number;
-  showDialogue: boolean;
-  speaker: string;
   dialogue: string;
-  dialogueY: number;
   dialogueSize: number;
-  boxOpacity: number;
-  showQuickMenu: boolean;
+  dialogueY: number;
+  showMenu: boolean;
 };
 
-const PRESETS = {
-  polar: {
-    name: "冬日蓝白",
-    code: "POLAR-01",
-    palette: ["#05060b", "#17233a", "#355982", "#6d9bc2", "#b7d8ea", "#f4f6f3"],
+const STAGE = { width: 1280, height: 720 };
+const BG_FRAME = { x: 150, y: 91, width: 980, height: 406 };
+
+const PALETTES = {
+  ultraviolet: {
+    label: "紫蓝日间",
+    colors: ["#000000", "#080b2b", "#313078", "#736fd0", "#c7c5ff", "#ffffff"],
+  },
+  coldblue: {
+    label: "寒蓝日间",
+    colors: ["#000000", "#001435", "#075289", "#39a4d8", "#b9e8ff", "#ffffff"],
   },
   violet: {
-    name: "紫色极夜",
-    code: "NIGHT-13",
-    palette: ["#030207", "#171126", "#403761", "#766e9e", "#bdb0dc", "#f4e9ff"],
-  },
-  amber: {
-    name: "棕金室内",
-    code: "ROOM-07",
-    palette: ["#030201", "#211006", "#573118", "#956333", "#d0a066", "#f5dfad"],
-  },
-  green: {
-    name: "陈旧绿",
-    code: "HALL-04",
-    palette: ["#020402", "#10190d", "#31452a", "#637759", "#a3b190", "#e9efd5"],
-  },
-  red: {
-    name: "红色警报",
-    code: "ALERT-09",
-    palette: ["#040101", "#230605", "#641910", "#aa392e", "#e58c82", "#ffe8e3"],
+    label: "紫色夜间",
+    colors: ["#000000", "#10051e", "#38195d", "#7652a8", "#c4a8ef", "#ffffff"],
   },
   mono: {
-    name: "黑白记录",
-    code: "RECORD-00",
-    palette: ["#000000", "#151515", "#3b3b3b", "#747474", "#b9b9b9", "#f2f2f2"],
+    label: "黑白记录",
+    colors: ["#000000", "#121212", "#3a3a3a", "#7d7d7d", "#c9c9c9", "#ffffff"],
   },
 } as const;
 
 const DEFAULT_STATE: StudioState = {
-  layout: "archive",
-  preset: "violet",
-  blur: 1,
-  levels: 6,
-  edge: 42,
-  grain: 48,
-  bloom: 32,
-  snow: 26,
-  showTitle: true,
-  episode: "01",
-  title: "AFTERIMAGE",
-  titleX: 50,
-  titleY: 27,
-  distress: 46,
-  slice: 28,
-  showDate: true,
-  date: "DECEMBER 24",
-  dateMeta: "19:43 / NORTHERN DISTRICT",
-  dateX: 12,
-  dateY: 13,
-  showDialogue: true,
-  speaker: "观察记录",
-  dialogue: "这张照片里的光很安静。它大概已经在这里等了很久。",
-  dialogueY: 72,
-  dialogueSize: 27,
-  boxOpacity: 86,
-  showQuickMenu: true,
+  palette: "ultraviolet",
+  exposure: 27,
+  contrast: 72,
+  threshold: 62,
+  grain: 64,
+  edge: 58,
+  blur: 0,
+  zoom: 100,
+  cropX: 50,
+  cropY: 50,
+  episode: "2",
+  title: "MARINA",
+  titleSize: 154,
+  tracking: 2,
+  distress: 58,
+  slices: 42,
+  date: "二月 二十八日",
+  dateX: 150,
+  dateY: 55,
+  dialogue: "研究表明人类对时间的感知会随着年龄增长越来越快",
+  dialogueSize: 30,
+  dialogueY: 520,
+  showMenu: true,
 };
 
-const TABS: { id: Tab; label: string; index: string }[] = [
-  { id: "scene", label: "场景", index: "01" },
-  { id: "background", label: "背景", index: "02" },
-  { id: "title", label: "标题", index: "03" },
-  { id: "date", label: "日期", index: "04" },
-  { id: "dialogue", label: "对话", index: "05" },
-  { id: "export", label: "导出", index: "06" },
+const MODES: { id: Mode; label: string; note: string }[] = [
+  { id: "background", label: "背景处理", note: "BG CONVERTER" },
+  { id: "episode", label: "章节标题", note: "EPISODE LOGO" },
+  { id: "dialogue", label: "对话画面", note: "DIALOGUE FRAME" },
 ];
 
 function seeded(seed: number) {
@@ -125,7 +96,7 @@ function seeded(seed: number) {
   };
 }
 
-function hexToRgb(hex: string) {
+function rgb(hex: string) {
   return [
     Number.parseInt(hex.slice(1, 3), 16),
     Number.parseInt(hex.slice(3, 5), 16),
@@ -133,302 +104,261 @@ function hexToRgb(hex: string) {
   ];
 }
 
-function paletteColor(palette: readonly string[], amount: number) {
-  const position = Math.max(0, Math.min(0.9999, amount)) * (palette.length - 1);
+function paletteSample(palette: readonly string[], value: number) {
+  const position = Math.max(0, Math.min(0.9999, value)) * (palette.length - 1);
   const index = Math.floor(position);
   const mix = position - index;
-  const a = hexToRgb(palette[index]);
-  const b = hexToRgb(palette[Math.min(index + 1, palette.length - 1)]);
-  return [
-    Math.round(a[0] + (b[0] - a[0]) * mix),
-    Math.round(a[1] + (b[1] - a[1]) * mix),
-    Math.round(a[2] + (b[2] - a[2]) * mix),
-  ];
+  const a = rgb(palette[index]);
+  const b = rgb(palette[Math.min(index + 1, palette.length - 1)]);
+  return a.map((channel, i) => Math.round(channel + (b[i] - channel) * mix));
 }
 
-function drawProceduralTown(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, "#11152b");
-  sky.addColorStop(0.58, "#655e82");
-  sky.addColorStop(1, "#d5c9df");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = "#d8dbe1";
-  ctx.beginPath();
-  ctx.moveTo(0, height * 0.74);
-  ctx.quadraticCurveTo(width * 0.36, height * 0.62, width, height * 0.72);
-  ctx.lineTo(width, height);
-  ctx.lineTo(0, height);
-  ctx.closePath();
-  ctx.fill();
-
-  const buildings = [
-    [0.02, 0.29, 0.2, 0.48],
-    [0.24, 0.4, 0.15, 0.34],
-    [0.65, 0.36, 0.16, 0.4],
-    [0.81, 0.23, 0.17, 0.53],
-  ];
-  buildings.forEach(([x, y, w, h], buildingIndex) => {
-    ctx.fillStyle = buildingIndex % 2 ? "#2d2c3b" : "#343747";
-    ctx.fillRect(x * width, y * height, w * width, h * height);
-    ctx.fillStyle = "#c7c0bb";
-    for (let row = 0; row < 4; row += 1) {
-      for (let col = 0; col < 3; col += 1) {
-        if ((row + col + buildingIndex) % 3 === 0) ctx.fillStyle = "#f2d6aa";
-        else ctx.fillStyle = "#151621";
-        ctx.fillRect(
-          (x + 0.025 + col * (w / 3.3)) * width,
-          (y + 0.055 + row * (h / 5)) * height,
-          w * width * 0.14,
-          h * height * 0.095,
-        );
-      }
-    }
-  });
-
-  ctx.strokeStyle = "#171722";
-  ctx.lineWidth = Math.max(1, width / 500);
-  for (let i = 0; i < 4; i += 1) {
-    ctx.beginPath();
-    ctx.moveTo(0, height * (0.17 + i * 0.025));
-    ctx.quadraticCurveTo(width * 0.48, height * (0.31 + i * 0.01), width, height * (0.12 + i * 0.02));
-    ctx.stroke();
-  }
-
-  for (let i = 0; i < 5; i += 1) {
-    const x = width * (0.43 + i * 0.095);
-    const y = height * (0.53 + Math.abs(i - 2) * 0.025);
-    ctx.strokeStyle = "#292735";
-    ctx.lineWidth = Math.max(2, width / 320);
-    ctx.beginPath();
-    ctx.moveTo(x, height * 0.79);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-    ctx.fillStyle = "#f5e8e6";
-    ctx.shadowColor = "#ffffff";
-    ctx.shadowBlur = width / 40;
-    ctx.beginPath();
-    ctx.arc(x, y, width / 95, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-  }
-}
-
-function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, width: number, height: number) {
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-  ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-}
-
-function createProcessedBackground(
-  image: HTMLImageElement | null,
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
   width: number,
   height: number,
   state: StudioState,
 ) {
+  const baseScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const scale = baseScale * (state.zoom / 100);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  const overflowX = drawWidth - width;
+  const overflowY = drawHeight - height;
+  const x = -overflowX * (state.cropX / 100);
+  const y = -overflowY * (state.cropY / 100);
+  ctx.drawImage(image, x, y, drawWidth, drawHeight);
+}
+
+function processBackground(image: HTMLImageElement, state: StudioState) {
+  const { width, height } = BG_FRAME;
   const source = document.createElement("canvas");
   source.width = width;
   source.height = height;
   const sourceCtx = source.getContext("2d", { willReadFrequently: true })!;
-  if (image) drawCover(sourceCtx, image, width, height);
-  else drawProceduralTown(sourceCtx, width, height);
+  sourceCtx.filter = state.blur ? `blur(${state.blur * 0.45}px)` : "none";
+  drawCover(sourceCtx, image, width, height, state);
 
-  const softened = document.createElement("canvas");
-  softened.width = width;
-  softened.height = height;
-  const softenedCtx = softened.getContext("2d", { willReadFrequently: true })!;
-  softenedCtx.filter = state.blur ? `blur(${state.blur * 0.75}px)` : "none";
-  softenedCtx.drawImage(source, -2, -2, width + 4, height + 4);
-
-  const imageData = softenedCtx.getImageData(0, 0, width, height);
+  const imageData = sourceCtx.getImageData(0, 0, width, height);
   const data = imageData.data;
-  const luminance = new Float32Array(width * height);
-  for (let pixel = 0; pixel < luminance.length; pixel += 1) {
-    const offset = pixel * 4;
-    luminance[pixel] = data[offset] * 0.2126 + data[offset + 1] * 0.7152 + data[offset + 2] * 0.0722;
+  const light = new Float32Array(width * height);
+  for (let i = 0; i < light.length; i += 1) {
+    const p = i * 4;
+    light[i] = data[p] * 0.2126 + data[p + 1] * 0.7152 + data[p + 2] * 0.0722;
   }
 
-  const random = seeded(2208);
-  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const palette = PRESETS[state.preset].palette;
-  const steps = Math.max(2, state.levels - 1);
+  const palette = PALETTES[state.palette].colors;
+  const random = seeded(240228);
+  const exposure = state.exposure / 250;
+  const contrast = 1 + state.contrast / 42;
+  const steps = Math.max(3, Math.round(8 - state.threshold / 18));
+  const edgeStrength = state.edge / 100;
+  const grainStrength = state.grain / 100;
+
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      const pixel = y * width + x;
-      const offset = pixel * 4;
-      const left = luminance[y * width + Math.max(0, x - 1)];
-      const right = luminance[y * width + Math.min(width - 1, x + 1)];
-      const top = luminance[Math.max(0, y - 1) * width + x];
-      const bottom = luminance[Math.min(height - 1, y + 1) * width + x];
-      const edge = Math.min(1, (Math.abs(left - right) + Math.abs(top - bottom)) / 130);
-      const ordered = (bayer[(y % 4) * 4 + (x % 4)] / 15 - 0.5) * state.grain * 0.42;
-      const noise = (random() - 0.5) * state.grain * 0.72;
-      let value = (luminance[pixel] + ordered + noise) / 255;
-      value = Math.max(0, Math.min(1, (value - 0.5) * 1.12 + 0.5));
-      value = Math.round(value * steps) / steps;
-      value = Math.max(0, value - edge * (state.edge / 100) * 0.55);
-      const [r, g, b] = paletteColor(palette, value);
-      data[offset] = r;
-      data[offset + 1] = g;
-      data[offset + 2] = b;
-      data[offset + 3] = 255;
+      const i = y * width + x;
+      const p = i * 4;
+      const left = light[y * width + Math.max(0, x - 1)];
+      const right = light[y * width + Math.min(width - 1, x + 1)];
+      const top = light[Math.max(0, y - 1) * width + x];
+      const bottom = light[Math.min(height - 1, y + 1) * width + x];
+      const gradient = Math.min(1, (Math.abs(right - left) + Math.abs(bottom - top)) / 118);
+      const fineNoise = (random() - 0.5) * grainStrength * 0.42;
+      const ordered = ((((x * 3 + y * 5) & 7) / 7) - 0.5) * grainStrength * 0.13;
+      let value = light[i] / 255;
+      value = (value - 0.5) * contrast + 0.5 + exposure;
+      value -= gradient * edgeStrength * 0.62;
+      value += fineNoise + ordered;
+      value = Math.max(0, Math.min(1, value));
+      value = Math.round(value * (steps - 1)) / (steps - 1);
+
+      const saltChance = grainStrength * 0.075;
+      const dice = random();
+      if (dice < saltChance * 0.42) value = 0;
+      else if (dice > 1 - saltChance) value = Math.min(1, value + 0.34);
+
+      const [r, g, b] = paletteSample(palette, value);
+      data[p] = r;
+      data[p + 1] = g;
+      data[p + 2] = b;
+      data[p + 3] = 255;
     }
   }
-  softenedCtx.putImageData(imageData, 0, 0);
-  return softened;
+
+  sourceCtx.putImageData(imageData, 0, 0);
+  return source;
 }
 
-function drawTitleLayer(ctx: CanvasRenderingContext2D, state: StudioState) {
-  if (!state.showTitle) return;
-  const layer = document.createElement("canvas");
-  layer.width = 860;
-  layer.height = 210;
-  const lctx = layer.getContext("2d")!;
-  lctx.fillStyle = "#f5f4ee";
-  lctx.textAlign = "center";
-  lctx.font = "20px ui-monospace, Consolas, monospace";
-  lctx.fillText(`[ EPISODE ${state.episode || "00"} ]`, 430, 34);
-  lctx.font = "900 92px Impact, Arial Black, sans-serif";
-  lctx.letterSpacing = "4px";
-  lctx.fillText((state.title || "UNTITLED").toUpperCase(), 430, 132);
-
-  lctx.globalCompositeOperation = "destination-out";
-  const random = seeded(731 + state.distress * 17);
-  const scratches = Math.round(state.distress * 3.2);
-  for (let i = 0; i < scratches; i += 1) {
-    const w = 1 + random() * 18;
-    const h = 1 + random() * 4;
-    lctx.fillRect(120 + random() * 620, 48 + random() * 96, w, h);
+function fitTitleFont(ctx: CanvasRenderingContext2D, title: string, preferredSize: number, tracking: number) {
+  let size = preferredSize;
+  while (size > 54) {
+    ctx.font = `900 ${size}px Arial Black, Arial, sans-serif`;
+    const width = ctx.measureText(title).width + Math.max(0, title.length - 1) * tracking;
+    if (width <= 900) break;
+    size -= 2;
   }
-  lctx.globalCompositeOperation = "source-over";
+  return size;
+}
 
-  const x = (state.titleX / 100) * 1280;
-  const y = (state.titleY / 100) * 720;
-  const sliceShift = (state.slice / 100) * 18;
-  ctx.save();
-  ctx.translate(x - layer.width / 2, y - layer.height / 2);
-  ctx.drawImage(layer, 0, 0);
-  if (state.slice > 0) {
-    ctx.drawImage(layer, 0, 94, layer.width, 4, sliceShift, 94, layer.width, 4);
-    ctx.drawImage(layer, 0, 121, layer.width, 3, -sliceShift * 0.7, 121, layer.width, 3);
+function drawTrackedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  baseline: number,
+  tracking: number,
+) {
+  const characters = Array.from(text);
+  const widths = characters.map((char) => ctx.measureText(char).width);
+  const total = widths.reduce((sum, value) => sum + value, 0) + Math.max(0, characters.length - 1) * tracking;
+  let x = centerX - total / 2;
+  characters.forEach((char, index) => {
+    ctx.fillText(char, x, baseline);
+    x += widths[index] + tracking;
+  });
+}
+
+function createEpisodeLayer(state: StudioState) {
+  const clean = document.createElement("canvas");
+  clean.width = STAGE.width;
+  clean.height = STAGE.height;
+  const cleanCtx = clean.getContext("2d")!;
+  const title = (state.title || "UNTITLED").toUpperCase();
+  const fontSize = fitTitleFont(cleanCtx, title, state.titleSize, state.tracking);
+  cleanCtx.fillStyle = "#f6f6f4";
+  cleanCtx.textAlign = "center";
+  cleanCtx.font = "24px 'Courier New', ui-monospace, monospace";
+  cleanCtx.fillText(`[EPISODE ${state.episode || "0"}]`, 320, 245);
+  cleanCtx.textAlign = "left";
+  cleanCtx.font = `900 ${fontSize}px Arial Black, Arial, sans-serif`;
+  drawTrackedText(cleanCtx, title, 640, 430, state.tracking);
+
+  const damaged = document.createElement("canvas");
+  damaged.width = STAGE.width;
+  damaged.height = STAGE.height;
+  const ctx = damaged.getContext("2d")!;
+  ctx.drawImage(clean, 0, 0);
+  ctx.globalCompositeOperation = "destination-out";
+  const random = seeded(9137 + state.distress * 31 + title.length);
+  const damageCount = Math.round(state.distress * 4.8);
+  for (let i = 0; i < damageCount; i += 1) {
+    const x = 185 + random() * 910;
+    const y = 278 + random() * 165;
+    const wide = random() > 0.76;
+    ctx.fillRect(x, y, wide ? 12 + random() * 42 : 1 + random() * 8, 1 + random() * 5);
   }
-  ctx.restore();
+  for (let x = 190; x < 1090; x += 6 + Math.round(random() * 12)) {
+    if (random() < state.distress / 120) {
+      ctx.fillRect(x, 420 - random() * 12, 2 + random() * 8, 18 + random() * 16);
+    }
+  }
+  ctx.globalCompositeOperation = "source-over";
+
+  const slices = Math.max(0, Math.round(state.slices / 22));
+  for (let i = 0; i < slices; i += 1) {
+    const y = 310 + random() * 112;
+    const height = 2 + random() * 8;
+    const shift = (random() - 0.5) * state.slices * 0.55;
+    ctx.clearRect(150, y, 980, height);
+    ctx.drawImage(clean, 150, y, 980, height, 150 + shift, y, 980, height);
+  }
+  return damaged;
 }
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
-  const characters = Array.from(text);
   let line = "";
-  let currentY = y;
-  characters.forEach((character) => {
-    const test = line + character;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, currentY);
+  let baseline = y;
+  Array.from(text).forEach((character) => {
+    const next = line + character;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      ctx.fillText(line, x, baseline);
       line = character;
-      currentY += lineHeight;
-    } else line = test;
+      baseline += lineHeight;
+    } else {
+      line = next;
+    }
   });
-  if (line) ctx.fillText(line, x, currentY);
+  if (line) ctx.fillText(line, x, baseline);
 }
 
-function renderStage(canvas: HTMLCanvasElement, image: HTMLImageElement | null, state: StudioState) {
+function renderCanvas(
+  canvas: HTMLCanvasElement,
+  image: HTMLImageElement | null,
+  mode: Mode,
+  state: StudioState,
+  transparentEpisode = false,
+) {
   const ctx = canvas.getContext("2d")!;
-  ctx.clearRect(0, 0, 1280, 720);
-  ctx.fillStyle = "#020203";
-  ctx.fillRect(0, 0, 1280, 720);
+  ctx.clearRect(0, 0, STAGE.width, STAGE.height);
 
-  const frame = state.layout === "archive"
-    ? { x: 150, y: 91, width: 980, height: 406 }
-    : { x: 0, y: 0, width: 1280, height: 720 };
-  const processed = createProcessedBackground(image, frame.width, frame.height, state);
-  ctx.drawImage(processed, frame.x, frame.y);
-
-  if (state.bloom > 0) {
-    ctx.save();
-    ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = state.bloom / 260;
-    ctx.filter = `blur(${4 + state.bloom / 7}px)`;
-    ctx.drawImage(processed, frame.x, frame.y);
-    ctx.restore();
-  }
-
-  if (state.snow > 0) {
-    const random = seeded(991);
-    const count = Math.round(state.snow * 2.2);
-    ctx.fillStyle = "rgba(255,255,255,.82)";
-    for (let i = 0; i < count; i += 1) {
-      const x = frame.x + random() * frame.width;
-      const y = frame.y + random() * frame.height;
-      const radius = 0.6 + random() * (state.snow / 22 + 1.1);
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
+  if (mode === "episode") {
+    if (!transparentEpisode) {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, STAGE.width, STAGE.height);
     }
+    ctx.drawImage(createEpisodeLayer(state), 0, 0);
+    return;
   }
 
-  if (state.layout === "archive") {
-    ctx.strokeStyle = "rgba(222,222,222,.8)";
-    ctx.lineWidth = 1.4;
-    ctx.strokeRect(frame.x + 0.5, frame.y + 0.5, frame.width - 1, frame.height - 1);
+  if (mode === "dialogue") {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, STAGE.width, STAGE.height);
   }
 
-  if (state.showDate) {
-    const x = (state.dateX / 100) * 1280;
-    const y = (state.dateY / 100) * 720;
-    ctx.fillStyle = "rgba(245,245,241,.92)";
-    ctx.font = "18px ui-monospace, Consolas, monospace";
-    ctx.letterSpacing = "2px";
-    ctx.fillText(state.date, x, y);
-    ctx.fillStyle = "rgba(210,210,207,.58)";
-    ctx.font = "11px ui-monospace, Consolas, monospace";
-    ctx.letterSpacing = "1px";
-    ctx.fillText(state.dateMeta, x, y + 20);
+  if (image) {
+    const processed = processBackground(image, state);
+    ctx.drawImage(processed, BG_FRAME.x, BG_FRAME.y);
+    ctx.strokeStyle = mode === "dialogue" ? "rgba(205,205,205,.72)" : "#050505";
+    ctx.lineWidth = mode === "dialogue" ? 1.2 : 2;
+    ctx.strokeRect(BG_FRAME.x + 0.5, BG_FRAME.y + 0.5, BG_FRAME.width - 1, BG_FRAME.height - 1);
+  } else if (mode === "dialogue") {
+    ctx.strokeStyle = "rgba(205,205,205,.62)";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(BG_FRAME.x + 0.5, BG_FRAME.y + 0.5, BG_FRAME.width - 1, BG_FRAME.height - 1);
+    ctx.fillStyle = "rgba(200,200,200,.43)";
+    ctx.font = "20px SimSun, 'Songti SC', serif";
+    ctx.textAlign = "center";
+    ctx.fillText("选择照片后，处理结果会出现在这里", 640, 302);
+    ctx.textAlign = "left";
   }
 
-  drawTitleLayer(ctx, state);
+  if (mode === "dialogue") {
+    ctx.fillStyle = "rgba(243,243,240,.9)";
+    ctx.font = "24px SimSun, 'Songti SC', serif";
+    ctx.fillText(state.date, state.dateX, state.dateY);
 
-  if (state.showDialogue) {
-    const boxX = state.layout === "archive" ? 150 : 70;
-    const boxWidth = state.layout === "archive" ? 980 : 1140;
-    const boxY = (state.dialogueY / 100) * 720;
+    const boxX = 150;
+    const boxY = state.dialogueY;
+    const boxWidth = 980;
     const boxHeight = Math.min(190, 710 - boxY);
-    ctx.fillStyle = `rgba(2,2,3,${state.boxOpacity / 100})`;
+    ctx.fillStyle = "#000";
     ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
-    ctx.strokeStyle = "rgba(205,205,205,.75)";
+    ctx.strokeStyle = "rgba(205,205,205,.72)";
     ctx.lineWidth = 1.2;
     ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxWidth - 1, boxHeight - 1);
-    const textX = boxX + 80;
-    ctx.fillStyle = "rgba(177,177,177,.85)";
-    ctx.font = "15px ui-monospace, Consolas, monospace";
-    ctx.letterSpacing = "1px";
-    ctx.fillText(state.speaker || "旁白", textX, boxY + 33);
-    ctx.fillStyle = "#f1f0eb";
-    ctx.font = `${state.dialogueSize}px Georgia, 'Noto Serif SC', serif`;
-    ctx.letterSpacing = "0px";
-    wrapText(ctx, state.dialogue, textX, boxY + 72, boxWidth - 160, state.dialogueSize * 1.55);
+    ctx.fillStyle = "#f0f0ed";
+    ctx.font = `${state.dialogueSize}px SimSun, 'Songti SC', 'Noto Serif SC', serif`;
+    wrapText(ctx, state.dialogue, boxX + 80, boxY + 66, boxWidth - 160, state.dialogueSize * 1.55);
 
-    if (state.showQuickMenu) {
-      const menu = "返回    日志    快进    自动    保存    读取    设置";
-      ctx.fillStyle = "rgba(180,180,180,.55)";
-      ctx.font = "13px Georgia, 'Noto Serif SC', serif";
+    if (state.showMenu) {
+      ctx.fillStyle = "rgba(183,183,183,.56)";
+      ctx.font = "17px SimSun, 'Songti SC', serif";
       ctx.textAlign = "center";
-      ctx.fillText(menu, boxX + boxWidth / 2, Math.min(704, boxY + boxHeight - 15));
+      ctx.fillText("返回    日志    快进    自动    保存    快存    快取    设置", 640, Math.min(701, boxY + boxHeight - 15));
       ctx.textAlign = "left";
     }
   }
 }
 
-function downloadUrl(url: string, filename: string) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+function download(url: string, filename: string) {
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
 }
 
-function RangeControl({
+function Slider({
   label,
   value,
   min = 0,
@@ -444,36 +374,35 @@ function RangeControl({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="range-control">
-      <span className="control-head"><span>{label}</span><output>{value}{suffix}</output></span>
+    <label className="setting-slider">
+      <span>{label}</span>
       <input type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <output>{value}{suffix}</output>
     </label>
   );
 }
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<Tab>("scene");
+  const [mode, setMode] = useState<Mode>("background");
   const [state, setState] = useState<StudioState>(DEFAULT_STATE);
   const [imageData, setImageData] = useState<string | null>(null);
-  const [toast, setToast] = useState("等待输入信号");
+  const [status, setStatus] = useState("等待照片");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const projectInputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const update = useCallback(<K extends keyof StudioState,>(key: K, value: StudioState[K]) => {
     setState((current) => ({ ...current, [key]: value }));
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-studio");
-    if (saved) {
-      try {
-        setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
-        setToast("已恢复上次参数");
-      } catch {
-        window.localStorage.removeItem("signal-archive-studio");
-      }
+    const saved = window.localStorage.getItem("signal-archive-v2");
+    if (!saved) return;
+    try {
+      setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
+      setStatus("已恢复上次参数");
+    } catch {
+      window.localStorage.removeItem("signal-archive-v2");
     }
   }, []);
 
@@ -485,47 +414,20 @@ export default function Home() {
     const image = new Image();
     image.onload = () => {
       imageRef.current = image;
-      setToast("照片已进入档案");
-      if (canvasRef.current) renderStage(canvasRef.current, image, state);
+      setStatus("照片已载入 / 本地处理");
+      if (canvasRef.current) renderCanvas(canvasRef.current, image, mode, state);
     };
     image.src = imageData;
   }, [imageData]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      if (canvasRef.current) renderStage(canvasRef.current, imageRef.current, state);
+      if (canvasRef.current) renderCanvas(canvasRef.current, imageRef.current, mode, state);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [state, imageData]);
+  }, [mode, state, imageData]);
 
-  const saveParameters = useCallback(() => {
-    window.localStorage.setItem("signal-archive-studio", JSON.stringify(state));
-    setToast("参数已保存在本机");
-  }, [state]);
-
-  const exportPng = useCallback(() => {
-    if (!canvasRef.current) return;
-    downloadUrl(canvasRef.current.toDataURL("image/png"), `signal-archive-${Date.now()}.png`);
-    setToast("画面已导出");
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey)) return;
-      if (event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        saveParameters();
-      }
-      if (event.key.toLowerCase() === "e") {
-        event.preventDefault();
-        exportPng();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [exportPng, saveParameters]);
-
-  const onImage = (event: ChangeEvent<HTMLInputElement>) => {
+  const choosePhoto = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -534,193 +436,160 @@ export default function Home() {
     event.target.value = "";
   };
 
-  const exportProject = () => {
-    const payload = JSON.stringify({ version: 1, state, imageData }, null, 2);
-    const blob = new Blob([payload], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    downloadUrl(url, `signal-archive-project-${Date.now()}.json`);
-    URL.revokeObjectURL(url);
-    setToast("工程文件已保存");
+  const save = () => {
+    window.localStorage.setItem("signal-archive-v2", JSON.stringify(state));
+    setStatus("参数已保存在本机");
   };
 
-  const importProject = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const project = JSON.parse(String(reader.result));
-        setState({ ...DEFAULT_STATE, ...project.state });
-        setImageData(project.imageData ?? null);
-        setToast("工程已重新载入");
-      } catch {
-        setToast("无法读取这个工程文件");
-      }
-    };
-    reader.readAsText(file);
-    event.target.value = "";
-  };
-
-  const exportTransparentTitle = () => {
+  const exportCurrent = () => {
     const canvas = document.createElement("canvas");
-    canvas.width = 1280;
-    canvas.height = 720;
-    drawTitleLayer(canvas.getContext("2d")!, { ...state, showTitle: true });
-    downloadUrl(canvas.toDataURL("image/png"), `episode-${state.episode || "00"}-${state.title || "untitled"}.png`);
-    setToast("透明标题已导出");
+    canvas.width = STAGE.width;
+    canvas.height = STAGE.height;
+    renderCanvas(canvas, imageRef.current, mode, state);
+    download(canvas.toDataURL("image/png"), `${mode}-${Date.now()}.png`);
+    setStatus("PNG 已导出");
   };
 
-  const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? "场景";
+  const exportTransparentEpisode = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = STAGE.width;
+    canvas.height = STAGE.height;
+    renderCanvas(canvas, null, "episode", state, true);
+    download(canvas.toDataURL("image/png"), `episode-${state.episode}-${state.title || "untitled"}-transparent.png`);
+    setStatus("透明标题 PNG 已导出");
+  };
+
+  const activeMode = MODES.find((item) => item.id === mode)!;
 
   return (
-    <main className="studio-shell">
-      <header className="topbar">
-        <div className="wordmark" aria-label="Signal Archive Studio">
-          <span className="wordmark-mark">S.A.</span>
-          <span className="wordmark-copy">SIGNAL ARCHIVE<br /><small>VISUAL SCENE LABORATORY</small></span>
+    <main className="game-shell">
+      <header className="game-header">
+        <div>
+          <h1>信号档案</h1>
+          <p>图像与界面生成工具</p>
         </div>
-        <div className="top-actions">
-          <span className="status"><i />{toast}</span>
-          <button className="quiet-button" onClick={saveParameters}>保存参数 <kbd>Ctrl S</kbd></button>
-          <button className="primary-button" onClick={exportPng}>导出画面 <kbd>Ctrl E</kbd></button>
+        <div className="header-actions">
+          <span className="status-line">{status}</span>
+          <button onClick={save}>保存参数</button>
+          <button className="bright" onClick={exportCurrent}>导出 PNG</button>
         </div>
       </header>
 
-      <section className="workspace">
-        <aside className="sidebar" aria-label="编辑工具">
-          <div className="section-label">EDIT CHANNEL</div>
-          <nav>
-            {TABS.map((tab) => (
-              <button key={tab.id} className={activeTab === tab.id ? "active" : ""} onClick={() => setActiveTab(tab.id)}>
-                <span>{tab.index}</span>{tab.label}
-              </button>
-            ))}
-          </nav>
-          <div className="sidebar-foot">
-            <span>LOCAL PROCESSING</span>
-            <strong>1280 × 720</strong>
-            <small>图片不会上传到服务器</small>
+      <section className="game-layout">
+        <aside className="mode-menu" aria-label="生成模式">
+          <span className="menu-kicker">模式</span>
+          {MODES.map((item) => (
+            <button key={item.id} className={mode === item.id ? "selected" : ""} onClick={() => setMode(item.id)}>
+              <strong>{item.label}</strong>
+              <small>{item.note}</small>
+            </button>
+          ))}
+          <div className="menu-foot">
+            <p>所有照片只在浏览器中处理。</p>
+            <p>输出尺寸 1280 × 720</p>
           </div>
         </aside>
 
-        <section className="stage-column">
-          <div className="stage-head">
-            <div><span>LIVE COMPOSITE</span><strong>{PRESETS[state.preset].code}</strong></div>
-            <div className="stage-readout"><span>FRAME</span><strong>{state.layout === "archive" ? "980 × 406" : "1280 × 720"}</strong></div>
+        <section className="preview-area">
+          <div className="preview-heading">
+            <div><span>{activeMode.note}</span><strong>{activeMode.label}</strong></div>
+            <span>{mode === "background" ? "透明背景层 / 980 × 406" : "完整画面 / 1280 × 720"}</span>
           </div>
-          <div className="canvas-wrap">
-            <canvas ref={canvasRef} width={1280} height={720} aria-label="视觉小说场景实时预览" />
-            {!imageData && (
-              <button className="upload-nudge" onClick={() => imageInputRef.current?.click()}>
-                <span>＋</span>
-                <strong>放入一张你记得的照片</strong>
-                <small>当前显示程序化示例场景</small>
+          <div className={`canvas-frame mode-${mode}`}>
+            <canvas ref={canvasRef} width={STAGE.width} height={STAGE.height} aria-label={`${activeMode.label}预览`} />
+            {!imageData && mode !== "episode" && (
+              <button className="empty-signal" onClick={() => fileRef.current?.click()}>
+                <strong>选择一张实景照片</strong>
+                <span>PNG / JPG / WEBP</span>
               </button>
             )}
           </div>
-          <div className="stage-footer">
-            <span><i className="live-dot" />实时处理</span>
-            <span>PNG / PROJECT JSON</span>
-            <span>DEVICE LOCAL</span>
-          </div>
+          <div className="preview-foot"><span>实时预览</span><span>DEVICE LOCAL</span></div>
         </section>
 
-        <aside className="inspector">
-          <div className="inspector-title"><span>{TABS.find((tab) => tab.id === activeTab)?.index}</span><h1>{activeLabel}</h1></div>
-
-          {activeTab === "scene" && (
-            <div className="panel-stack">
-              <div className="field-group">
-                <label className="field-label">输入照片</label>
-                <button className="wide-action" onClick={() => imageInputRef.current?.click()}>{imageData ? "更换照片" : "选择本地照片"}<span>→</span></button>
-                {imageData && <button className="text-action" onClick={() => setImageData(null)}>移除照片，恢复示例场景</button>}
-              </div>
-              <div className="field-group">
-                <label className="field-label">舞台布局</label>
-                <div className="segmented">
-                  <button className={state.layout === "archive" ? "selected" : ""} onClick={() => update("layout", "archive")}>档案宽银幕</button>
-                  <button className={state.layout === "fullscreen" ? "selected" : ""} onClick={() => update("layout", "fullscreen")}>全屏</button>
-                </div>
-              </div>
-              <div className="fact-card">
-                <span>ARCHIVE FRAME</span>
-                <strong>980 × 406</strong>
-                <p>依据资源审计恢复的宽银幕比例。黑色舞台和对话区域独立存在。</p>
-              </div>
-              <button className="outline-button" onClick={() => { setState(DEFAULT_STATE); setToast("参数已回到初始状态"); }}>重置全部参数</button>
-            </div>
-          )}
-
-          {activeTab === "background" && (
-            <div className="panel-stack">
-              <div className="field-group">
-                <label className="field-label">色彩状态</label>
-                <div className="preset-grid">
-                  {(Object.keys(PRESETS) as PresetName[]).map((key) => (
-                    <button key={key} className={state.preset === key ? "selected" : ""} onClick={() => update("preset", key)}>
-                      <span className="palette-strip">{PRESETS[key].palette.map((color) => <i key={color} style={{ background: color }} />)}</span>
-                      <strong>{PRESETS[key].name}</strong><small>{PRESETS[key].code}</small>
+        <aside className="settings-pane">
+          {mode === "background" && (
+            <>
+              <section className="settings-section">
+                <h2>照片</h2>
+                <button className="line-button" onClick={() => fileRef.current?.click()}>{imageData ? "更换照片" : "选择照片"}<span>→</span></button>
+                {imageData && <button className="muted-action" onClick={() => setImageData(null)}>移除当前照片</button>}
+              </section>
+              <section className="settings-section">
+                <h2>色彩</h2>
+                <div className="palette-list">
+                  {(Object.keys(PALETTES) as PaletteName[]).map((key) => (
+                    <button key={key} className={state.palette === key ? "selected" : ""} onClick={() => update("palette", key)}>
+                      <span>{PALETTES[key].label}</span>
+                      <i>{PALETTES[key].colors.map((color) => <b key={color} style={{ background: color }} />)}</i>
                     </button>
                   ))}
                 </div>
-              </div>
-              <RangeControl label="失焦半径" value={state.blur} max={8} suffix=" px" onChange={(value) => update("blur", value)} />
-              <RangeControl label="主要色阶" value={state.levels} min={3} max={10} onChange={(value) => update("levels", value)} />
-              <RangeControl label="轮廓压暗" value={state.edge} onChange={(value) => update("edge", value)} />
-              <RangeControl label="颗粒与抖动" value={state.grain} onChange={(value) => update("grain", value)} />
-              <RangeControl label="高光扩散" value={state.bloom} onChange={(value) => update("bloom", value)} />
-              <RangeControl label="雪／浮尘" value={state.snow} onChange={(value) => update("snow", value)} />
-            </div>
+              </section>
+              <section className="settings-section sliders">
+                <h2>处理</h2>
+                <Slider label="曝光" value={state.exposure} max={55} onChange={(value) => update("exposure", value)} />
+                <Slider label="对比度" value={state.contrast} onChange={(value) => update("contrast", value)} />
+                <Slider label="色阶压缩" value={state.threshold} onChange={(value) => update("threshold", value)} />
+                <Slider label="网点颗粒" value={state.grain} onChange={(value) => update("grain", value)} />
+                <Slider label="边缘压暗" value={state.edge} onChange={(value) => update("edge", value)} />
+                <Slider label="失焦" value={state.blur} max={8} suffix=" px" onChange={(value) => update("blur", value)} />
+              </section>
+              <section className="settings-section sliders">
+                <h2>取景</h2>
+                <Slider label="缩放" value={state.zoom} min={100} max={180} suffix="%" onChange={(value) => update("zoom", value)} />
+                <Slider label="水平位置" value={state.cropX} suffix="%" onChange={(value) => update("cropX", value)} />
+                <Slider label="垂直位置" value={state.cropY} suffix="%" onChange={(value) => update("cropY", value)} />
+              </section>
+            </>
           )}
 
-          {activeTab === "title" && (
-            <div className="panel-stack">
-              <label className="check-row"><input type="checkbox" checked={state.showTitle} onChange={(event) => update("showTitle", event.target.checked)} /><span>显示章节标题</span></label>
-              <label className="text-field"><span>Episode 编号</span><input value={state.episode} maxLength={3} onChange={(event) => update("episode", event.target.value)} /></label>
-              <label className="text-field"><span>主标题</span><input value={state.title} maxLength={18} onChange={(event) => update("title", event.target.value)} /></label>
-              <RangeControl label="水平位置" value={state.titleX} suffix="%" onChange={(value) => update("titleX", value)} />
-              <RangeControl label="垂直位置" value={state.titleY} suffix="%" onChange={(value) => update("titleY", value)} />
-              <RangeControl label="油墨磨损" value={state.distress} onChange={(value) => update("distress", value)} />
-              <RangeControl label="横向切片" value={state.slice} onChange={(value) => update("slice", value)} />
-              <button className="wide-action" onClick={exportTransparentTitle}>导出透明标题 PNG<span>↓</span></button>
-            </div>
+          {mode === "episode" && (
+            <>
+              <section className="settings-section">
+                <h2>章节</h2>
+                <label className="plain-field"><span>Episode 编号</span><input value={state.episode} maxLength={3} onChange={(event) => update("episode", event.target.value)} /></label>
+                <label className="plain-field"><span>标题</span><input value={state.title} maxLength={18} onChange={(event) => update("title", event.target.value)} /></label>
+              </section>
+              <section className="settings-section sliders">
+                <h2>字形破坏</h2>
+                <Slider label="字号" value={state.titleSize} min={70} max={190} suffix=" px" onChange={(value) => update("titleSize", value)} />
+                <Slider label="字距" value={state.tracking} min={-4} max={18} suffix=" px" onChange={(value) => update("tracking", value)} />
+                <Slider label="油墨磨损" value={state.distress} onChange={(value) => update("distress", value)} />
+                <Slider label="水平错片" value={state.slices} onChange={(value) => update("slices", value)} />
+              </section>
+              <section className="settings-section">
+                <button className="line-button" onClick={exportTransparentEpisode}>导出透明标题层<span>→</span></button>
+                <p className="setting-note">顶部按钮导出黑底完整画面；这里导出透明 PNG。</p>
+              </section>
+            </>
           )}
 
-          {activeTab === "date" && (
-            <div className="panel-stack">
-              <label className="check-row"><input type="checkbox" checked={state.showDate} onChange={(event) => update("showDate", event.target.checked)} /><span>显示日期与记录</span></label>
-              <label className="text-field"><span>日期</span><input value={state.date} onChange={(event) => update("date", event.target.value)} /></label>
-              <label className="text-field"><span>地点／时间／状态</span><input value={state.dateMeta} onChange={(event) => update("dateMeta", event.target.value)} /></label>
-              <RangeControl label="水平位置" value={state.dateX} suffix="%" onChange={(value) => update("dateX", value)} />
-              <RangeControl label="垂直位置" value={state.dateY} suffix="%" onChange={(value) => update("dateY", value)} />
-              <div className="signal-note"><span>SIGNAL NOTE</span><p>日期层完全由文字生成，可以写地点、温度、档案号或错误日期。</p></div>
-            </div>
-          )}
-
-          {activeTab === "dialogue" && (
-            <div className="panel-stack">
-              <label className="check-row"><input type="checkbox" checked={state.showDialogue} onChange={(event) => update("showDialogue", event.target.checked)} /><span>显示对话框</span></label>
-              <label className="text-field"><span>说话人</span><input value={state.speaker} onChange={(event) => update("speaker", event.target.value)} /></label>
-              <label className="text-field"><span>对话文字</span><textarea value={state.dialogue} rows={4} onChange={(event) => update("dialogue", event.target.value)} /></label>
-              <RangeControl label="文字大小" value={state.dialogueSize} min={18} max={42} suffix=" px" onChange={(value) => update("dialogueSize", value)} />
-              <RangeControl label="对话框高度位置" value={state.dialogueY} min={52} max={82} suffix="%" onChange={(value) => update("dialogueY", value)} />
-              <RangeControl label="黑色底板" value={state.boxOpacity} min={35} max={100} suffix="%" onChange={(value) => update("boxOpacity", value)} />
-              <label className="check-row subtle"><input type="checkbox" checked={state.showQuickMenu} onChange={(event) => update("showQuickMenu", event.target.checked)} /><span>显示底部快捷菜单</span></label>
-            </div>
-          )}
-
-          {activeTab === "export" && (
-            <div className="panel-stack">
-              <div className="export-card primary-export"><span>COMPOSITE PNG</span><strong>1280 × 720</strong><p>包含背景、标题、日期和对话框。</p><button onClick={exportPng}>导出当前画面</button></div>
-              <div className="export-card"><span>PROJECT FILE</span><strong>可继续编辑</strong><p>工程文件会一并保存当前照片与全部参数。</p><div className="button-pair"><button onClick={exportProject}>保存工程</button><button onClick={() => projectInputRef.current?.click()}>载入工程</button></div></div>
-              <div className="privacy-block"><strong>本地隐私</strong><p>上传的图片、处理过程和工程参数都留在当前设备。网站不会把照片发送到服务器。</p></div>
-            </div>
+          {mode === "dialogue" && (
+            <>
+              <section className="settings-section">
+                <h2>日期</h2>
+                <label className="plain-field"><span>显示文字</span><input value={state.date} onChange={(event) => update("date", event.target.value)} /></label>
+                <Slider label="水平位置" value={state.dateX} min={40} max={300} suffix=" px" onChange={(value) => update("dateX", value)} />
+                <Slider label="垂直位置" value={state.dateY} min={30} max={85} suffix=" px" onChange={(value) => update("dateY", value)} />
+              </section>
+              <section className="settings-section">
+                <h2>对话框</h2>
+                <label className="plain-field"><span>对话文字</span><textarea rows={4} value={state.dialogue} onChange={(event) => update("dialogue", event.target.value)} /></label>
+                <Slider label="文字大小" value={state.dialogueSize} min={20} max={42} suffix=" px" onChange={(value) => update("dialogueSize", value)} />
+                <Slider label="框体位置" value={state.dialogueY} min={500} max={570} suffix=" px" onChange={(value) => update("dialogueY", value)} />
+                <label className="simple-check"><input type="checkbox" checked={state.showMenu} onChange={(event) => update("showMenu", event.target.checked)} /><span>显示底部快捷菜单</span></label>
+              </section>
+              <section className="settings-section">
+                <button className="line-button" onClick={() => fileRef.current?.click()}>{imageData ? "更换背景照片" : "选择背景照片"}<span>→</span></button>
+                <p className="setting-note">对话模式沿用背景模式中的处理参数。</p>
+              </section>
+            </>
           )}
         </aside>
       </section>
 
-      <input ref={imageInputRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={onImage} />
-      <input ref={projectInputRef} className="hidden-input" type="file" accept="application/json,.json" onChange={importProject} />
+      <input ref={fileRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={choosePhoto} />
     </main>
   );
 }

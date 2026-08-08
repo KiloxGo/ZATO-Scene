@@ -20,10 +20,12 @@ test("server-renders the visual scene laboratory", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /Signal Archive — Visual Scene Laboratory/i);
-  assert.match(html, /SIGNAL ARCHIVE/);
-  assert.match(html, /LIVE COMPOSITE/);
-  assert.match(html, /本地照片/);
+  assert.match(html, /信号档案 — 图像与界面生成工具/i);
+  assert.match(html, /信号档案/);
+  assert.match(html, /背景处理/);
+  assert.match(html, /章节标题/);
+  assert.match(html, /对话画面/);
+  assert.match(html, /实景照片/);
   assert.doesNotMatch(html, /react-loading-skeleton|Building your site/i);
 });
 
@@ -36,8 +38,9 @@ test("keeps the editor local-first and exportable", async () => {
 
   assert.match(page, /canvas\.toDataURL\("image\/png"\)/);
   assert.match(page, /localStorage\.setItem/);
-  assert.match(page, /application\/json/);
+  assert.match(page, /type Mode = "background" \| "episode" \| "dialogue"/);
+  assert.match(page, /transparentEpisode/);
   assert.match(page, /image\/png,image\/jpeg,image\/webp/);
-  assert.match(layout, /signal-archive-og\.png/);
+  assert.match(layout, /信号档案 — 图像与界面生成工具/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
 });
