@@ -73,8 +73,8 @@ const DEFAULT_STATE: StudioState = {
   date: "二月 二十八日",
   dateX: 150,
   dateY: 66,
-  dialogue: "研究表明人类对时间的感知会随着年龄增长越来越快",
-  dialogueSize: 30,
+  dialogue: "那是一片白，是纯粹的人造白——但那光里没有力量，没有实质可信。那里\n没有任何能触动我的东西。它就像不存在一样。",
+  dialogueSize: 24,
   dialogueY: 520,
   showMenu: true,
 };
@@ -289,19 +289,22 @@ function createEpisodeLayer(state: StudioState) {
 }
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
-  let line = "";
   let baseline = y;
-  Array.from(text).forEach((character) => {
-    const next = line + character;
-    if (line && ctx.measureText(next).width > maxWidth) {
-      ctx.fillText(line, x, baseline);
-      line = character;
-      baseline += lineHeight;
-    } else {
-      line = next;
-    }
+  text.split("\n").forEach((paragraph) => {
+    let line = "";
+    Array.from(paragraph).forEach((character) => {
+      const next = line + character;
+      if (line && ctx.measureText(next).width > maxWidth) {
+        ctx.fillText(line, x, baseline);
+        line = character;
+        baseline += lineHeight;
+      } else {
+        line = next;
+      }
+    });
+    if (line) ctx.fillText(line, x, baseline);
+    baseline += lineHeight;
   });
-  if (line) ctx.fillText(line, x, baseline);
 }
 
 function renderCanvas(
@@ -348,15 +351,20 @@ function renderCanvas(
     const boxX = 150;
     const boxY = state.dialogueY;
     const boxWidth = 980;
-    const boxHeight = Math.min(190, 710 - boxY);
+    const boxHeight = STAGE.height - boxY;
     ctx.fillStyle = "#000";
     ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
     ctx.strokeStyle = "rgba(205,205,205,.72)";
     ctx.lineWidth = 1.2;
-    ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxWidth - 1, boxHeight - 1);
+    ctx.beginPath();
+    ctx.moveTo(boxX + 0.5, STAGE.height);
+    ctx.lineTo(boxX + 0.5, boxY + 0.5);
+    ctx.lineTo(boxX + boxWidth - 0.5, boxY + 0.5);
+    ctx.lineTo(boxX + boxWidth - 0.5, STAGE.height);
+    ctx.stroke();
     ctx.fillStyle = "#f0f0ed";
     ctx.font = `${state.dialogueSize}px SimSun, 'Songti SC', 'Noto Serif SC', serif`;
-    wrapText(ctx, state.dialogue, boxX + 80, boxY + 66, boxWidth - 160, state.dialogueSize * 1.55);
+    wrapText(ctx, state.dialogue, boxX + 116, boxY + 69, boxWidth - 232, state.dialogueSize * 1.55);
 
     if (state.showMenu) {
       ctx.fillStyle = "rgba(183,183,183,.56)";
@@ -417,12 +425,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v4");
+    const saved = window.localStorage.getItem("signal-archive-v5");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
     } catch {
-      window.localStorage.removeItem("signal-archive-v4");
+      window.localStorage.removeItem("signal-archive-v5");
     }
   }, []);
 
@@ -456,7 +464,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v4", JSON.stringify(state));
+    window.localStorage.setItem("signal-archive-v5", JSON.stringify(state));
   };
 
   const exportCurrent = () => {
@@ -566,7 +574,7 @@ export default function Home() {
               </section>
               <section className="settings-section">
                 <h2>对话框</h2>
-                <label className="plain-field"><span>对话文字</span><textarea rows={4} value={state.dialogue} onChange={(event) => update("dialogue", event.target.value)} /></label>
+                <label className="plain-field"><span>对话文字</span><textarea rows={4} placeholder="那是一片白，是纯粹的人造白——但那光里没有力量，没有实质可信。那里没有任何能触动我的东西。它就像不存在一样。" value={state.dialogue} onChange={(event) => update("dialogue", event.target.value)} /></label>
                 <Slider label="文字大小" value={state.dialogueSize} min={20} max={42} suffix=" px" onChange={(value) => update("dialogueSize", value)} />
                 <Slider label="框体位置" value={state.dialogueY} min={500} max={570} suffix=" px" onChange={(value) => update("dialogueY", value)} />
                 <label className="simple-check"><input type="checkbox" checked={state.showMenu} onChange={(event) => update("showMenu", event.target.checked)} /><span>显示底部快捷菜单</span></label>
