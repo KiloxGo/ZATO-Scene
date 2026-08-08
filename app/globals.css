@@ -476,6 +476,16 @@ input[type="range"]::-webkit-slider-thumb {
   margin-top: 18px;
 }
 
+.action-section {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.line-button.no-divider {
+  border-bottom-color: transparent;
+}
+
 .hidden-input {
   display: none;
 }
