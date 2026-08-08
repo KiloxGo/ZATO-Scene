@@ -52,8 +52,8 @@ const PALETTES = {
   },
   coldblue: {
     label: "蓝白",
-    colors: ["#000000", "#061329", "#18466f", "#5e93ba", "#c2dded", "#eef9ff"],
-    tuning: { exposure: 32, contrast: 68, threshold: 60, grain: 61, edge: 56, blur: 0 },
+    colors: ["#000000", "#1b3244", "#2c4251", "#2c42ac", "#2c9dac", "#56c6d5", "#b1c6d5", "#dfecff", "#ffffff"],
+    tuning: { exposure: 27, contrast: 72, threshold: 58, grain: 82, edge: 60, blur: 0 },
   },
   violet: {
     label: "深紫",
@@ -62,82 +62,82 @@ const PALETTES = {
   },
   lavender: {
     label: "淡紫",
-    colors: ["#000000", "#171426", "#4e4679", "#9189c4", "#d3cdf2", "#faf7ff"],
-    tuning: { exposure: 38, contrast: 58, threshold: 48, grain: 76, edge: 38, blur: 0 },
+    colors: ["#000000", "#24182d", "#40304a", "#927da5", "#c2aed0", "#d9c2e6", "#e5d4ee", "#f5e6ff", "#fffaff"],
+    tuning: { exposure: 40, contrast: 56, threshold: 45, grain: 88, edge: 40, blur: 0 },
   },
   amber: {
     label: "棕金",
-    colors: ["#000000", "#1c0e03", "#4a2a09", "#94611f", "#d0a25c", "#fff0c4"],
-    tuning: { exposure: 19, contrast: 77, threshold: 58, grain: 57, edge: 61, blur: 0 },
+    colors: ["#000000", "#281800", "#3a2a12", "#4c2e1c", "#785f37", "#97875f", "#af8b52", "#e3d4bb", "#fff8ea"],
+    tuning: { exposure: 18, contrast: 76, threshold: 57, grain: 72, edge: 60, blur: 0 },
   },
   sepia: {
     label: "暖褐",
-    colors: ["#000000", "#20140b", "#4f3520", "#8d6d49", "#c7ae84", "#f3ead9"],
-    tuning: { exposure: 23, contrast: 63, threshold: 53, grain: 49, edge: 48, blur: 0 },
+    colors: ["#000000", "#140b05", "#534430", "#8b6a48", "#ae6b30", "#ca884d", "#cabba8", "#e7d8c4", "#fff8ea"],
+    tuning: { exposure: 21, contrast: 66, threshold: 52, grain: 70, edge: 50, blur: 0 },
   },
   amberBlur: {
     label: "暖金",
-    colors: ["#000000", "#241004", "#673610", "#ae6c22", "#e4b26a", "#fff1cc"],
-    tuning: { exposure: 25, contrast: 62, threshold: 45, grain: 34, edge: 26, blur: 5 },
+    colors: ["#000000", "#0b0502", "#4c2e1c", "#7d3f24", "#af2e1c", "#e3c5b3", "#fff7f2"],
+    tuning: { exposure: 24, contrast: 68, threshold: 47, grain: 36, edge: 24, blur: 5 },
   },
   olive: {
     label: "黄绿",
-    colors: ["#000000", "#111305", "#363a13", "#6b702d", "#b0b572", "#f4f5ce"],
-    tuning: { exposure: 16, contrast: 82, threshold: 68, grain: 60, edge: 62, blur: 0 },
+    colors: ["#000000", "#191c10", "#4e5330", "#74794a", "#a9ae30", "#c5ca4d", "#c5caa8", "#e2e7c4"],
+    tuning: { exposure: 14, contrast: 84, threshold: 67, grain: 78, edge: 64, blur: 0 },
   },
   corridor: {
     label: "冷绿",
-    colors: ["#000000", "#07130a", "#173720", "#3e7247", "#97b891", "#eff6e8"],
-    tuning: { exposure: 14, contrast: 87, threshold: 70, grain: 56, edge: 69, blur: 0 },
+    colors: ["#000000", "#15250e", "#192518", "#2b3023", "#3b4536", "#7e8978", "#b5b9ac", "#c5cfc0", "#f2f2f2"],
+    tuning: { exposure: 13, contrast: 88, threshold: 70, grain: 66, edge: 69, blur: 0 },
   },
   cyan: {
     label: "青蓝",
-    colors: ["#000000", "#06171a", "#123f45", "#3b7b7d", "#9ac8c6", "#edfafa"],
-    tuning: { exposure: 12, contrast: 84, threshold: 67, grain: 66, edge: 71, blur: 0 },
+    colors: ["#000000", "#102628", "#2e4545", "#455d5d", "#6b8888", "#bad1d1", "#d1e8e8", "#f2ffff"],
+    tuning: { exposure: 12, contrast: 84, threshold: 66, grain: 74, edge: 70, blur: 0 },
   },
   pink: {
     label: "粉紫",
-    colors: ["#000000", "#220914", "#5d1736", "#a2466b", "#df91ac", "#ffe8f0"],
-    tuning: { exposure: 17, contrast: 79, threshold: 63, grain: 62, edge: 58, blur: 0 },
+    colors: ["#000000", "#130115", "#2c192f", "#4d2e3a", "#754159", "#b46da7", "#e5d0e8", "#ffe9f1"],
+    tuning: { exposure: 16, contrast: 80, threshold: 62, grain: 78, edge: 58, blur: 0 },
   },
   iceRose: {
     label: "玫红",
-    colors: ["#000000", "#2a1016", "#713341", "#b96f7d", "#ecc0c5", "#fff4f5"],
-    tuning: { exposure: 36, contrast: 61, threshold: 50, grain: 78, edge: 39, blur: 0 },
+    colors: ["#000000", "#1e1518", "#4a3032", "#9b6670", "#e39aa4", "#e6c2c5", "#eed4d5", "#ffe6e9", "#fff8fa"],
+    tuning: { exposure: 38, contrast: 60, threshold: 49, grain: 86, edge: 40, blur: 0 },
   },
   alert: {
     label: "红色",
-    colors: ["#000000", "#260404", "#6d0c0b", "#bd2520", "#ef6a5f", "#ffe1dc"],
-    tuning: { exposure: 8, contrast: 94, threshold: 78, grain: 73, edge: 76, blur: 0 },
+    colors: ["#000000", "#2a0303", "#7d0907", "#d51409", "#e62419", "#f7393b", "#ffcdc8", "#ffe4e1", "#ffffff"],
+    tuning: { exposure: 6, contrast: 96, threshold: 80, grain: 58, edge: 78, blur: 0 },
   },
   sunset: {
     label: "橙红",
-    colors: ["#000000", "#26070d", "#6a1721", "#ba4932", "#e69a55", "#fff0c8"],
-    tuning: { exposure: 13, contrast: 80, threshold: 61, grain: 52, edge: 55, blur: 0 },
+    colors: ["#000000", "#2a2024", "#49373b", "#6f2630", "#a63718", "#c1423e", "#d9493c", "#eaa866", "#fff0c8"],
+    tuning: { exposure: 12, contrast: 82, threshold: 61, grain: 55, edge: 56, blur: 0 },
   },
   skygray: {
     label: "灰白",
-    colors: ["#000000", "#191a20", "#494b57", "#878993", "#c9cbd0", "#f7f8fa"],
-    tuning: { exposure: 30, contrast: 58, threshold: 55, grain: 64, edge: 44, blur: 0 },
+    colors: ["#000000", "#101010", "#1f1f1f", "#56565b", "#8c8d93", "#c9c9c9", "#e0e0e0", "#ffffff"],
+    tuning: { exposure: 28, contrast: 62, threshold: 54, grain: 72, edge: 46, blur: 0 },
   },
   mono: {
     label: "黑白",
-    colors: ["#000000", "#121212", "#3a3a3a", "#7d7d7d", "#c9c9c9", "#ffffff"],
-    tuning: { exposure: 21, contrast: 88, threshold: 74, grain: 70, edge: 72, blur: 0 },
+    colors: ["#000000", "#101010", "#1f1f1f", "#484848", "#747474", "#a8a8a8", "#d4d4d4", "#ededed", "#ffffff"],
+    tuning: { exposure: 19, contrast: 90, threshold: 74, grain: 75, edge: 73, blur: 0 },
   },
   pulse: {
     label: "白色",
-    colors: ["#000000", "#050505", "#202020", "#777777", "#ededed", "#ffffff"],
-    tuning: { exposure: 43, contrast: 100, threshold: 92, grain: 82, edge: 87, blur: 0 },
+    colors: ["#000000", "#030303", "#121212", "#4a4a4a", "#9d9d9d", "#ededed", "#ffffff"],
+    tuning: { exposure: 41, contrast: 100, threshold: 92, grain: 80, edge: 88, blur: 0 },
   },
 } as const;
 
 const DEFAULT_STATE: StudioState = {
   palette: "ultraviolet",
-  exposure: 27,
-  contrast: 72,
+  exposure: 16,
+  contrast: 78,
   threshold: 62,
-  grain: 64,
+  grain: 72,
   edge: 58,
   blur: 0,
   zoom: 100,
@@ -243,6 +243,8 @@ function processBackground(image: HTMLImageElement, state: StudioState) {
       const top = light[Math.max(0, y - 1) * width + x];
       const bottom = light[Math.min(height - 1, y + 1) * width + x];
       const gradient = Math.min(1, (Math.abs(right - left) + Math.abs(bottom - top)) / 118);
+      const neighborhood = (left + right + top + bottom) * 0.25;
+      const sourceDetail = Math.max(-0.12, Math.min(0.12, (light[i] - neighborhood) / 255));
       let value = light[i] / 255;
       value = (value - 0.5) * contrast + 0.5 + exposure;
       value -= gradient * edgeStrength * 0.48;
@@ -254,9 +256,10 @@ function processBackground(image: HTMLImageElement, state: StudioState) {
       const banded = Math.round(value * bands) / bands;
       const midtone = 4 * value * (1 - value);
       const grainEnvelope = 0.38 + Math.max(0, midtone) * 0.62;
-      const randomGrain = (random() - 0.5) * grainStrength * 0.34 * grainEnvelope;
+      const randomGrain = (random() - 0.5) * grainStrength * 0.3 * grainEnvelope;
       const orderedGrain = ((((x * 3 + y * 5) & 7) / 7) - 0.5) * grainStrength * 0.09 * grainEnvelope;
-      value = banded + (value - banded) * 0.22 + randomGrain + orderedGrain;
+      const photographicDetail = sourceDetail * grainStrength * 0.72;
+      value = banded + (value - banded) * 0.22 + randomGrain + orderedGrain + photographicDetail;
       value = Math.max(0, Math.min(1, value));
 
       // A smaller population of stronger flecks gives the printed, snowy grain
@@ -519,12 +522,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v9");
+    const saved = window.localStorage.getItem("signal-archive-v10");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
     } catch {
-      window.localStorage.removeItem("signal-archive-v9");
+      window.localStorage.removeItem("signal-archive-v10");
     }
   }, []);
 
@@ -581,7 +584,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v9", JSON.stringify(state));
+    window.localStorage.setItem("signal-archive-v10", JSON.stringify(state));
   };
 
   const exportCurrent = () => {
