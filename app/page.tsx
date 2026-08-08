@@ -37,12 +37,12 @@ const BG_FRAME = { x: 150, y: 91, width: 980, height: 406 };
 const PALETTES = {
   ultraviolet: {
     label: "紫蓝",
-    colors: ["#000000", "#080b2b", "#313078", "#736fd0", "#c7c5ff", "#ffffff"],
+    colors: ["#000000", "#080b2b", "#313078", "#736fd0", "#c7c5ff", "#f6f3ff"],
     tuning: { exposure: 27, contrast: 72, threshold: 62, grain: 64, edge: 58, blur: 0 },
   },
   coldblue: {
     label: "蓝白",
-    colors: ["#000000", "#061329", "#18466f", "#5e93ba", "#c2dded", "#ffffff"],
+    colors: ["#000000", "#061329", "#18466f", "#5e93ba", "#c2dded", "#eef9ff"],
     tuning: { exposure: 32, contrast: 68, threshold: 60, grain: 61, edge: 56, blur: 0 },
   },
   violet: {
@@ -52,7 +52,7 @@ const PALETTES = {
   },
   lavender: {
     label: "淡紫",
-    colors: ["#000000", "#171426", "#4e4679", "#9189c4", "#d3cdf2", "#ffffff"],
+    colors: ["#000000", "#171426", "#4e4679", "#9189c4", "#d3cdf2", "#faf7ff"],
     tuning: { exposure: 38, contrast: 58, threshold: 48, grain: 76, edge: 38, blur: 0 },
   },
   amber: {
@@ -92,7 +92,7 @@ const PALETTES = {
   },
   iceRose: {
     label: "玫红",
-    colors: ["#000000", "#2a1016", "#713341", "#b96f7d", "#ecc0c5", "#ffffff"],
+    colors: ["#000000", "#2a1016", "#713341", "#b96f7d", "#ecc0c5", "#fff4f5"],
     tuning: { exposure: 36, contrast: 61, threshold: 50, grain: 78, edge: 39, blur: 0 },
   },
   alert: {
@@ -107,7 +107,7 @@ const PALETTES = {
   },
   skygray: {
     label: "灰白",
-    colors: ["#000000", "#191a20", "#494b57", "#878993", "#c9cbd0", "#ffffff"],
+    colors: ["#000000", "#191a20", "#494b57", "#878993", "#c9cbd0", "#f7f8fa"],
     tuning: { exposure: 30, contrast: 58, threshold: 55, grain: 64, edge: 44, blur: 0 },
   },
   mono: {
@@ -218,9 +218,9 @@ function processBackground(image: HTMLImageElement, state: StudioState) {
 
   const palette = PALETTES[state.palette].colors;
   const random = seeded(240228);
-  const exposure = state.exposure / 250;
-  const contrast = 1 + state.contrast / 42;
-  const steps = Math.max(3, Math.round(8 - state.threshold / 18));
+  const exposure = state.exposure / 320;
+  const contrast = 1 + state.contrast / 55;
+  const steps = Math.max(6, Math.round(10 - state.threshold / 32));
   const edgeStrength = state.edge / 100;
   const grainStrength = state.grain / 100;
 
@@ -233,19 +233,29 @@ function processBackground(image: HTMLImageElement, state: StudioState) {
       const top = light[Math.max(0, y - 1) * width + x];
       const bottom = light[Math.min(height - 1, y + 1) * width + x];
       const gradient = Math.min(1, (Math.abs(right - left) + Math.abs(bottom - top)) / 118);
-      const fineNoise = (random() - 0.5) * grainStrength * 0.42;
-      const ordered = ((((x * 3 + y * 5) & 7) / 7) - 0.5) * grainStrength * 0.13;
+      const fineNoise = (random() - 0.5) * grainStrength;
+      const ordered = ((((x * 3 + y * 5) & 7) / 7) - 0.5) * grainStrength;
       let value = light[i] / 255;
       value = (value - 0.5) * contrast + 0.5 + exposure;
-      value -= gradient * edgeStrength * 0.62;
-      value += fineNoise + ordered;
+      value -= gradient * edgeStrength * 0.48;
       value = Math.max(0, Math.min(1, value));
-      value = Math.round(value * (steps - 1)) / (steps - 1);
 
-      const saltChance = grainStrength * 0.075;
+      // The game backgrounds keep a handful of dominant bands, but retain many
+      // neighbouring colours inside each band. Dither the band boundary first,
+      // then add a much smaller continuous texture instead of flat posterisation.
+      const bands = steps - 1;
+      const boundaryNoise = fineNoise * 0.46 + ordered * 0.18;
+      value = Math.round((value + boundaryNoise / bands) * bands) / bands;
+      value += (random() - 0.5) * grainStrength * (0.34 / bands);
+      value = Math.max(0, Math.min(1, value));
+
+      // Sparse toner flecks are weighted by the underlying tone. This avoids the
+      // uniform black pepper pattern that appeared across flat bright surfaces.
+      const blackChance = grainStrength * 0.018 * (0.3 + (1 - value) * 0.7);
+      const lightChance = grainStrength * 0.008 * (0.25 + value * 0.75);
       const dice = random();
-      if (dice < saltChance * 0.42) value = 0;
-      else if (dice > 1 - saltChance) value = Math.min(1, value + 0.34);
+      if (dice < blackChance) value = Math.max(0, value - 1.25 / bands);
+      else if (dice > 1 - lightChance) value = Math.min(1, value + 0.8 / bands);
 
       const [r, g, b] = paletteSample(palette, value);
       data[p] = r;
@@ -498,12 +508,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v7");
+    const saved = window.localStorage.getItem("signal-archive-v8");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
     } catch {
-      window.localStorage.removeItem("signal-archive-v7");
+      window.localStorage.removeItem("signal-archive-v8");
     }
   }, []);
 
@@ -560,7 +570,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v7", JSON.stringify(state));
+    window.localStorage.setItem("signal-archive-v8", JSON.stringify(state));
   };
 
   const exportCurrent = () => {
