@@ -37,8 +37,18 @@ const BG_FRAME = { x: 150, y: 91, width: 980, height: 406 };
 const PALETTES = {
   ultraviolet: {
     label: "紫蓝",
-    colors: ["#000000", "#080b2b", "#313078", "#736fd0", "#c7c5ff", "#f6f3ff"],
-    tuning: { exposure: 27, contrast: 72, threshold: 62, grain: 64, edge: 58, blur: 0 },
+    colors: [
+      "#000000",
+      "#0d0b1a",
+      "#2f2b45",
+      "#46425c",
+      "#4642b7",
+      "#7b77a1",
+      "#b9b5cf",
+      "#d0cce6",
+      "#fefeff",
+    ],
+    tuning: { exposure: 16, contrast: 78, threshold: 62, grain: 72, edge: 58, blur: 0 },
   },
   coldblue: {
     label: "蓝白",
@@ -47,8 +57,8 @@ const PALETTES = {
   },
   violet: {
     label: "深紫",
-    colors: ["#000000", "#0b0717", "#221a3d", "#544579", "#a99bd0", "#f7f2ff"],
-    tuning: { exposure: 9, contrast: 86, threshold: 72, grain: 70, edge: 65, blur: 0 },
+    colors: ["#000000", "#090712", "#211d32", "#38334d", "#403790", "#70688d", "#a49db7", "#d4cce4"],
+    tuning: { exposure: 7, contrast: 86, threshold: 72, grain: 75, edge: 65, blur: 0 },
   },
   lavender: {
     label: "淡紫",
@@ -233,29 +243,30 @@ function processBackground(image: HTMLImageElement, state: StudioState) {
       const top = light[Math.max(0, y - 1) * width + x];
       const bottom = light[Math.min(height - 1, y + 1) * width + x];
       const gradient = Math.min(1, (Math.abs(right - left) + Math.abs(bottom - top)) / 118);
-      const fineNoise = (random() - 0.5) * grainStrength;
-      const ordered = ((((x * 3 + y * 5) & 7) / 7) - 0.5) * grainStrength;
       let value = light[i] / 255;
       value = (value - 0.5) * contrast + 0.5 + exposure;
       value -= gradient * edgeStrength * 0.48;
       value = Math.max(0, Math.min(1, value));
 
-      // The game backgrounds keep a handful of dominant bands, but retain many
-      // neighbouring colours inside each band. Dither the band boundary first,
-      // then add a much smaller continuous texture instead of flat posterisation.
+      // Preserve the archive's broad posterised bands while laying dense,
+      // fine-grained toner texture across the tones inside them.
       const bands = steps - 1;
-      const boundaryNoise = fineNoise * 0.46 + ordered * 0.18;
-      value = Math.round((value + boundaryNoise / bands) * bands) / bands;
-      value += (random() - 0.5) * grainStrength * (0.34 / bands);
+      const banded = Math.round(value * bands) / bands;
+      const midtone = 4 * value * (1 - value);
+      const grainEnvelope = 0.38 + Math.max(0, midtone) * 0.62;
+      const randomGrain = (random() - 0.5) * grainStrength * 0.34 * grainEnvelope;
+      const orderedGrain = ((((x * 3 + y * 5) & 7) / 7) - 0.5) * grainStrength * 0.09 * grainEnvelope;
+      value = banded + (value - banded) * 0.22 + randomGrain + orderedGrain;
       value = Math.max(0, Math.min(1, value));
 
-      // Sparse toner flecks are weighted by the underlying tone. This avoids the
-      // uniform black pepper pattern that appeared across flat bright surfaces.
-      const blackChance = grainStrength * 0.018 * (0.3 + (1 - value) * 0.7);
-      const lightChance = grainStrength * 0.008 * (0.25 + value * 0.75);
-      const dice = random();
-      if (dice < blackChance) value = Math.max(0, value - 1.25 / bands);
-      else if (dice > 1 - lightChance) value = Math.min(1, value + 0.8 / bands);
+      // A smaller population of stronger flecks gives the printed, snowy grain
+      // visible in the game's midtones without turning highlights into black salt.
+      const fleckChance = grainStrength * (0.028 + Math.max(0, midtone) * 0.058);
+      if (random() < fleckChance) {
+        const direction = random() < 0.56 ? -1 : 1;
+        value += direction * (0.07 + random() * 0.12) * grainEnvelope;
+        value = Math.max(0, Math.min(1, value));
+      }
 
       const [r, g, b] = paletteSample(palette, value);
       data[p] = r;
@@ -508,12 +519,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v8");
+    const saved = window.localStorage.getItem("signal-archive-v9");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
     } catch {
-      window.localStorage.removeItem("signal-archive-v8");
+      window.localStorage.removeItem("signal-archive-v9");
     }
   }, []);
 
@@ -570,7 +581,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v8", JSON.stringify(state));
+    window.localStorage.setItem("signal-archive-v9", JSON.stringify(state));
   };
 
   const exportCurrent = () => {
