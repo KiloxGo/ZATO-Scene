@@ -127,15 +127,15 @@ button {
 }
 
 .game-layout {
-  min-height: calc(100vh - var(--header-h));
+  min-height: 100vh;
   display: grid;
   grid-template-columns: var(--menu-w) minmax(520px, 1fr) var(--settings-w);
-  padding: 0 var(--outer-x) clamp(54px, 7.5vh, 86px);
+  padding: clamp(44px, 5.8vh, 67px) var(--outer-x) clamp(44px, 5.8vh, 67px);
 }
 
 .mode-menu {
   position: relative;
-  padding: clamp(72px, 9vh, 104px) clamp(52px, 3.4vw, 70px) 20px 4px;
+  padding: clamp(28px, 4.2vh, 48px) clamp(52px, 3.4vw, 70px) 20px 4px;
   border-right: 1px solid var(--line);
 }
 
@@ -195,7 +195,7 @@ button {
 }
 
 .preview-area {
-  padding: 12px var(--content-gap) 0;
+  padding: 0 var(--content-gap);
   min-width: 0;
 }
 
@@ -291,9 +291,9 @@ button {
 }
 
 .settings-pane {
-  max-height: calc(100vh - var(--header-h) - 22px);
+  max-height: calc(100vh - clamp(88px, 11.6vh, 134px));
   overflow-y: auto;
-  padding: 12px 8px 50px clamp(36px, 2.55vw, 52px);
+  padding: 0 8px 50px clamp(36px, 2.55vw, 52px);
   scrollbar-color: #565654 transparent;
   scrollbar-width: thin;
 }
@@ -468,6 +468,10 @@ input[type="range"]::-webkit-slider-thumb {
   color: #5d5d5a;
   font-size: 15px;
   line-height: 1.7;
+}
+
+.action-section .line-button + .line-button {
+  margin-top: 18px;
 }
 
 .hidden-input {

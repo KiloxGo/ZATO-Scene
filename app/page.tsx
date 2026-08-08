@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 
-type Mode = "background" | "episode" | "dialogue";
+type Mode = "episode" | "dialogue";
 type PaletteName = keyof typeof PALETTES;
 
 type StudioState = {
@@ -72,17 +72,16 @@ const DEFAULT_STATE: StudioState = {
   slices: 46,
   date: "二月 二十八日",
   dateX: 150,
-  dateY: 55,
+  dateY: 66,
   dialogue: "研究表明人类对时间的感知会随着年龄增长越来越快",
   dialogueSize: 30,
   dialogueY: 520,
   showMenu: true,
 };
 
-const MODES: { id: Mode; label: string; note: string }[] = [
-  { id: "background", label: "背景处理", note: "BG CONVERTER" },
-  { id: "episode", label: "章节标题", note: "EPISODE LOGO" },
-  { id: "dialogue", label: "对话画面", note: "DIALOGUE FRAME" },
+const MODES: { id: Mode; label: string }[] = [
+  { id: "episode", label: "章节标题" },
+  { id: "dialogue", label: "对话界面" },
 ];
 
 function seeded(seed: number) {
@@ -339,11 +338,6 @@ function renderCanvas(
     ctx.strokeStyle = "rgba(205,205,205,.62)";
     ctx.lineWidth = 1.2;
     ctx.strokeRect(BG_FRAME.x + 0.5, BG_FRAME.y + 0.5, BG_FRAME.width - 1, BG_FRAME.height - 1);
-    ctx.fillStyle = "rgba(200,200,200,.43)";
-    ctx.font = "20px SimSun, 'Songti SC', serif";
-    ctx.textAlign = "center";
-    ctx.fillText("选择照片后，处理结果会出现在这里", 640, 302);
-    ctx.textAlign = "left";
   }
 
   if (mode === "dialogue") {
@@ -406,10 +400,9 @@ function Slider({
 }
 
 export default function Home() {
-  const [mode, setMode] = useState<Mode>("background");
+  const [mode, setMode] = useState<Mode>("episode");
   const [state, setState] = useState<StudioState>(DEFAULT_STATE);
   const [imageData, setImageData] = useState<string | null>(null);
-  const [status, setStatus] = useState("等待照片");
   const [fontReady, setFontReady] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -424,13 +417,12 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v3");
+    const saved = window.localStorage.getItem("signal-archive-v4");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
-      setStatus("已恢复上次参数");
     } catch {
-      window.localStorage.removeItem("signal-archive-v3");
+      window.localStorage.removeItem("signal-archive-v4");
     }
   }, []);
 
@@ -442,7 +434,6 @@ export default function Home() {
     const image = new Image();
     image.onload = () => {
       imageRef.current = image;
-      setStatus("照片已载入 / 本地处理");
       if (canvasRef.current) renderCanvas(canvasRef.current, image, mode, state);
     };
     image.src = imageData;
@@ -465,8 +456,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v3", JSON.stringify(state));
-    setStatus("参数已保存在本机");
+    window.localStorage.setItem("signal-archive-v4", JSON.stringify(state));
   };
 
   const exportCurrent = () => {
@@ -475,7 +465,6 @@ export default function Home() {
     canvas.height = STAGE.height;
     renderCanvas(canvas, imageRef.current, mode, state);
     download(canvas.toDataURL("image/png"), `${mode}-${Date.now()}.png`);
-    setStatus("PNG 已导出");
   };
 
   const exportTransparentEpisode = () => {
@@ -484,62 +473,37 @@ export default function Home() {
     canvas.height = STAGE.height;
     renderCanvas(canvas, null, "episode", state, true);
     download(canvas.toDataURL("image/png"), `episode-${state.episode}-${state.title || "untitled"}-transparent.png`);
-    setStatus("透明标题 PNG 已导出");
   };
 
   const activeMode = MODES.find((item) => item.id === mode)!;
 
   return (
     <main className="game-shell">
-      <header className="game-header">
-        <div>
-          <h1>信号档案</h1>
-          <p>图像与界面生成工具</p>
-        </div>
-        <div className="header-actions">
-          <span className="status-line">{status}</span>
-          <button onClick={save}>保存参数</button>
-          <button className="bright" onClick={exportCurrent}>导出 PNG</button>
-        </div>
-      </header>
-
       <section className="game-layout">
         <aside className="mode-menu" aria-label="生成模式">
-          <span className="menu-kicker">模式</span>
           {MODES.map((item) => (
             <button key={item.id} className={mode === item.id ? "selected" : ""} onClick={() => setMode(item.id)}>
               <strong>{item.label}</strong>
-              <small>{item.note}</small>
             </button>
           ))}
-          <div className="menu-foot">
-            <p>所有照片只在浏览器中处理。</p>
-            <p>输出尺寸 1280 × 720</p>
-          </div>
         </aside>
 
         <section className="preview-area">
-          <div className="preview-heading">
-            <div><span>{activeMode.note}</span><strong>{activeMode.label}</strong></div>
-            <span>{mode === "background" ? "透明背景层 / 980 × 406" : "完整画面 / 1280 × 720"}</span>
-          </div>
           <div className={`canvas-frame mode-${mode}`}>
             <canvas ref={canvasRef} width={STAGE.width} height={STAGE.height} aria-label={`${activeMode.label}预览`} />
             {!imageData && mode !== "episode" && (
               <button className="empty-signal" onClick={() => fileRef.current?.click()}>
                 <strong>选择一张实景照片</strong>
-                <span>PNG / JPG / WEBP</span>
               </button>
             )}
           </div>
-          <div className="preview-foot"><span>实时预览</span><span>DEVICE LOCAL</span></div>
         </section>
 
         <aside className="settings-pane">
-          {mode === "background" && (
+          {mode === "dialogue" && (
             <>
               <section className="settings-section">
-                <h2>照片</h2>
+                <h2>背景照片</h2>
                 <button className="line-button" onClick={() => fileRef.current?.click()}>{imageData ? "更换照片" : "选择照片"}<span>→</span></button>
                 {imageData && <button className="muted-action" onClick={() => setImageData(null)}>移除当前照片</button>}
               </section>
@@ -587,8 +551,7 @@ export default function Home() {
                 <Slider label="水平错片" value={state.slices} onChange={(value) => update("slices", value)} />
               </section>
               <section className="settings-section">
-                <button className="line-button" onClick={exportTransparentEpisode}>导出透明标题层<span>→</span></button>
-                <p className="setting-note">顶部按钮导出黑底完整画面；这里导出透明 PNG。</p>
+                <button className="line-button" onClick={exportTransparentEpisode}>导出透明 PNG<span>→</span></button>
               </section>
             </>
           )}
@@ -608,12 +571,13 @@ export default function Home() {
                 <Slider label="框体位置" value={state.dialogueY} min={500} max={570} suffix=" px" onChange={(value) => update("dialogueY", value)} />
                 <label className="simple-check"><input type="checkbox" checked={state.showMenu} onChange={(event) => update("showMenu", event.target.checked)} /><span>显示底部快捷菜单</span></label>
               </section>
-              <section className="settings-section">
-                <button className="line-button" onClick={() => fileRef.current?.click()}>{imageData ? "更换背景照片" : "选择背景照片"}<span>→</span></button>
-                <p className="setting-note">对话模式沿用背景模式中的处理参数。</p>
-              </section>
             </>
           )}
+
+          <section className="settings-section action-section">
+            <button className="line-button" onClick={exportCurrent}>{mode === "episode" ? "导出黑底 PNG" : "导出画面 PNG"}<span>→</span></button>
+            <button className="line-button" onClick={save}>保存参数<span>→</span></button>
+          </section>
         </aside>
       </section>
 
