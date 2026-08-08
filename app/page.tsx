@@ -460,10 +460,15 @@ function renderCanvas(
     wrapText(ctx, state.dialogue, boxX + 116, boxY + 69, boxWidth - 232, state.dialogueSize * 1.55);
 
     if (state.showMenu) {
-      ctx.fillStyle = "rgba(183,183,183,.56)";
       ctx.font = "17px SimSun, 'Songti SC', serif";
       ctx.textAlign = "center";
-      ctx.fillText("返回    日志    快进    自动    保存    快存    快取    设置", 640, Math.min(701, boxY + boxHeight - 15));
+      const menuItems = ["返回", "日志", "快进", "自动", "保存", "快存", "快取", "设置"];
+      const menuGap = 52;
+      const menuY = STAGE.height - 2;
+      menuItems.forEach((item, index) => {
+        ctx.fillStyle = index === 0 ? "rgba(112,112,112,.72)" : "rgba(224,224,220,.9)";
+        ctx.fillText(item, STAGE.width / 2 + (index - (menuItems.length - 1) / 2) * menuGap, menuY);
+      });
       ctx.textAlign = "left";
     }
   }
