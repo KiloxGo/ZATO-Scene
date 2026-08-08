@@ -36,20 +36,89 @@ const BG_FRAME = { x: 150, y: 91, width: 980, height: 406 };
 
 const PALETTES = {
   ultraviolet: {
-    label: "紫蓝日间",
+    label: "紫蓝雪地",
     colors: ["#000000", "#080b2b", "#313078", "#736fd0", "#c7c5ff", "#ffffff"],
+    tuning: { exposure: 27, contrast: 72, threshold: 62, grain: 64, edge: 58, blur: 0 },
   },
   coldblue: {
-    label: "寒蓝日间",
-    colors: ["#000000", "#001435", "#075289", "#39a4d8", "#b9e8ff", "#ffffff"],
+    label: "冬季蓝白",
+    colors: ["#000000", "#061329", "#18466f", "#5e93ba", "#c2dded", "#ffffff"],
+    tuning: { exposure: 32, contrast: 68, threshold: 60, grain: 61, edge: 56, blur: 0 },
   },
   violet: {
     label: "紫色夜间",
-    colors: ["#000000", "#10051e", "#38195d", "#7652a8", "#c4a8ef", "#ffffff"],
+    colors: ["#000000", "#0b0717", "#221a3d", "#544579", "#a99bd0", "#f7f2ff"],
+    tuning: { exposure: 9, contrast: 86, threshold: 72, grain: 70, edge: 65, blur: 0 },
+  },
+  lavender: {
+    label: "冰霜淡紫",
+    colors: ["#000000", "#171426", "#4e4679", "#9189c4", "#d3cdf2", "#ffffff"],
+    tuning: { exposure: 38, contrast: 58, threshold: 48, grain: 76, edge: 38, blur: 0 },
+  },
+  amber: {
+    label: "棕金室内",
+    colors: ["#000000", "#1c0e03", "#4a2a09", "#94611f", "#d0a25c", "#fff0c4"],
+    tuning: { exposure: 19, contrast: 77, threshold: 58, grain: 57, edge: 61, blur: 0 },
+  },
+  sepia: {
+    label: "暖褐旧照",
+    colors: ["#000000", "#20140b", "#4f3520", "#8d6d49", "#c7ae84", "#f3ead9"],
+    tuning: { exposure: 23, contrast: 63, threshold: 53, grain: 49, edge: 48, blur: 0 },
+  },
+  amberBlur: {
+    label: "暖金失焦",
+    colors: ["#000000", "#241004", "#673610", "#ae6c22", "#e4b26a", "#fff1cc"],
+    tuning: { exposure: 25, contrast: 62, threshold: 45, grain: 34, edge: 26, blur: 5 },
+  },
+  olive: {
+    label: "陈旧黄绿",
+    colors: ["#000000", "#111305", "#363a13", "#6b702d", "#b0b572", "#f4f5ce"],
+    tuning: { exposure: 16, contrast: 82, threshold: 68, grain: 60, edge: 62, blur: 0 },
+  },
+  corridor: {
+    label: "冷绿走廊",
+    colors: ["#000000", "#07130a", "#173720", "#3e7247", "#97b891", "#eff6e8"],
+    tuning: { exposure: 14, contrast: 87, threshold: 70, grain: 56, edge: 69, blur: 0 },
+  },
+  cyan: {
+    label: "青蓝监控",
+    colors: ["#000000", "#06171a", "#123f45", "#3b7b7d", "#9ac8c6", "#edfafa"],
+    tuning: { exposure: 12, contrast: 84, threshold: 67, grain: 66, edge: 71, blur: 0 },
+  },
+  pink: {
+    label: "粉紫室内",
+    colors: ["#000000", "#220914", "#5d1736", "#a2466b", "#df91ac", "#ffe8f0"],
+    tuning: { exposure: 17, contrast: 79, threshold: 63, grain: 62, edge: 58, blur: 0 },
+  },
+  iceRose: {
+    label: "冰霜玫红",
+    colors: ["#000000", "#2a1016", "#713341", "#b96f7d", "#ecc0c5", "#ffffff"],
+    tuning: { exposure: 36, contrast: 61, threshold: 50, grain: 78, edge: 39, blur: 0 },
+  },
+  alert: {
+    label: "红色警报",
+    colors: ["#000000", "#260404", "#6d0c0b", "#bd2520", "#ef6a5f", "#ffe1dc"],
+    tuning: { exposure: 8, contrast: 94, threshold: 78, grain: 73, edge: 76, blur: 0 },
+  },
+  sunset: {
+    label: "晚霞橙红",
+    colors: ["#000000", "#26070d", "#6a1721", "#ba4932", "#e69a55", "#fff0c8"],
+    tuning: { exposure: 13, contrast: 80, threshold: 61, grain: 52, edge: 55, blur: 0 },
+  },
+  skygray: {
+    label: "灰白天空",
+    colors: ["#000000", "#191a20", "#494b57", "#878993", "#c9cbd0", "#ffffff"],
+    tuning: { exposure: 30, contrast: 58, threshold: 55, grain: 64, edge: 44, blur: 0 },
   },
   mono: {
     label: "黑白记录",
     colors: ["#000000", "#121212", "#3a3a3a", "#7d7d7d", "#c9c9c9", "#ffffff"],
+    tuning: { exposure: 21, contrast: 88, threshold: 74, grain: 70, edge: 72, blur: 0 },
+  },
+  pulse: {
+    label: "白色脉冲",
+    colors: ["#000000", "#050505", "#202020", "#777777", "#ededed", "#ffffff"],
+    tuning: { exposure: 43, contrast: 100, threshold: 92, grain: 82, edge: 87, blur: 0 },
   },
 } as const;
 
@@ -73,7 +142,7 @@ const DEFAULT_STATE: StudioState = {
   date: "二月 二十八日",
   dateX: 150,
   dateY: 66,
-  dialogue: "那是一片白，是纯粹的人造白——但那光里没有力量，没有实质可信。那里\n没有任何能触动我的东西。它就像不存在一样。",
+  dialogue: "那是一片白，是纯粹的人造白——但那光里没有力量，没有实质可信。那里没有任何能触动我的东西。它就像不存在一样。",
   dialogueSize: 24,
   dialogueY: 520,
   showMenu: true,
@@ -420,17 +489,21 @@ export default function Home() {
     setState((current) => ({ ...current, [key]: value }));
   }, []);
 
+  const applyPalette = useCallback((palette: PaletteName) => {
+    setState((current) => ({ ...current, palette, ...PALETTES[palette].tuning }));
+  }, []);
+
   useEffect(() => {
     document.fonts.load("30px 'Zato Courier'").finally(() => setFontReady(true));
   }, []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v5");
+    const saved = window.localStorage.getItem("signal-archive-v6");
     if (!saved) return;
     try {
       setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
     } catch {
-      window.localStorage.removeItem("signal-archive-v5");
+      window.localStorage.removeItem("signal-archive-v6");
     }
   }, []);
 
@@ -464,7 +537,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v5", JSON.stringify(state));
+    window.localStorage.setItem("signal-archive-v6", JSON.stringify(state));
   };
 
   const exportCurrent = () => {
@@ -519,7 +592,7 @@ export default function Home() {
                 <h2>色彩</h2>
                 <div className="palette-list">
                   {(Object.keys(PALETTES) as PaletteName[]).map((key) => (
-                    <button key={key} className={state.palette === key ? "selected" : ""} onClick={() => update("palette", key)}>
+                    <button key={key} className={state.palette === key ? "selected" : ""} onClick={() => applyPalette(key)}>
                       <span>{PALETTES[key].label}</span>
                       <i>{PALETTES[key].colors.map((color) => <b key={color} style={{ background: color }} />)}</i>
                     </button>
