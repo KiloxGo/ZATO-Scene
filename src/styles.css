@@ -6,18 +6,23 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Zato Display";
+  src: url("/fonts/archivo-black.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --black: #030303;
   --ink: #ededeb;
-  --muted: #777775;
-  --dim: #484846;
   --line: #777775;
   --faint-line: #2b2b2a;
   --serif: SimSun, "Songti SC", "Noto Serif SC", "Times New Roman", serif;
   --mono: "Courier New", Consolas, monospace;
   --outer-x: clamp(72px, 6.25vw, 128px);
-  --header-h: clamp(172px, 17.65vh, 204px);
   --menu-w: clamp(270px, 17.4vw, 356px);
   --settings-w: clamp(360px, 22vw, 450px);
   --content-gap: clamp(38px, 2.9vw, 60px);
@@ -75,57 +80,6 @@ button {
   mix-blend-mode: soft-light;
 }
 
-.game-header {
-  height: var(--header-h);
-  padding: clamp(44px, 5.5vh, 64px) var(--outer-x) 28px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.game-header h1 {
-  margin: 0;
-  font-size: clamp(50px, 3.35vw, 69px);
-  line-height: 0.95;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-}
-
-.game-header p {
-  margin: 17px 0 0 3px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: clamp(24px, 2vw, 40px);
-  padding-top: 24px;
-  font-size: clamp(17px, 1vw, 20px);
-}
-
-.header-actions button {
-  padding: 8px 0;
-  color: #8c8c89;
-  border-bottom: 1px solid transparent;
-}
-
-.header-actions button:hover,
-.header-actions button.bright {
-  color: var(--ink);
-  border-bottom-color: #a7a7a4;
-}
-
-.status-line {
-  max-width: 220px;
-  color: #5e5e5c;
-  font-size: 14px;
-}
-
 .game-layout {
   min-height: 100vh;
   display: grid;
@@ -137,13 +91,6 @@ button {
   position: relative;
   padding: clamp(28px, 4.2vh, 48px) clamp(52px, 3.4vw, 70px) 20px 4px;
   border-right: 1px solid var(--line);
-}
-
-.menu-kicker {
-  display: block;
-  margin-bottom: 27px;
-  color: #686865;
-  font-size: 19px;
 }
 
 .mode-menu > button {
@@ -171,61 +118,11 @@ button {
   letter-spacing: 0.04em;
 }
 
-.mode-menu button small {
-  display: block;
-  margin-top: 4px;
-  color: #737370;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.15em;
-}
-
-.menu-foot {
-  position: absolute;
-  left: 4px;
-  right: 38px;
-  bottom: 28px;
-  color: #4f4f4d;
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-.menu-foot p {
-  margin: 0;
-}
-
 .preview-area {
   padding: 0 var(--content-gap);
   min-width: 0;
   display: flex;
   align-items: center;
-}
-
-.preview-heading {
-  min-height: clamp(62px, 6.2vh, 72px);
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  color: #666663;
-  font-size: 14px;
-}
-
-.preview-heading div span,
-.preview-heading div strong {
-  display: block;
-}
-
-.preview-heading div span {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-}
-
-.preview-heading div strong {
-  margin-top: 4px;
-  color: #cfcfca;
-  font-size: 23px;
-  font-weight: 400;
 }
 
 .canvas-frame {
@@ -235,14 +132,6 @@ button {
   overflow: hidden;
   border: 1px solid #5b5b58;
   background-color: #000;
-}
-
-.canvas-frame.mode-background {
-  background:
-    linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%),
-    linear-gradient(45deg, #111 25%, #080808 25%, #080808 75%, #111 75%);
-  background-position: 0 0, 7px 7px;
-  background-size: 14px 14px;
 }
 
 .canvas-frame canvas {
@@ -300,16 +189,6 @@ button {
   content: "";
   border: 1px solid currentColor;
   background: #050505;
-}
-
-.preview-foot {
-  display: flex;
-  justify-content: space-between;
-  padding-top: 13px;
-  color: #565654;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
 }
 
 .settings-pane {
@@ -486,13 +365,6 @@ input[type="range"]::-webkit-slider-thumb {
   box-shadow: inset 0 0 0 3px #080808;
 }
 
-.setting-note {
-  margin: 16px 0 0;
-  color: #5d5d5a;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
 .action-section .line-button + .line-button {
   margin-top: 18px;
 }
@@ -529,10 +401,6 @@ input[type="range"]::-webkit-slider-thumb {
     padding-inline: 32px;
   }
 
-  .game-header {
-    padding-inline: 32px;
-  }
-
   .preview-area {
     padding-inline: 24px;
   }
@@ -551,19 +419,6 @@ input[type="range"]::-webkit-slider-thumb {
     overflow: auto;
   }
 
-  .game-header {
-    height: auto;
-    gap: 30px;
-  }
-
-  .header-actions {
-    gap: 18px;
-  }
-
-  .status-line {
-    display: none;
-  }
-
   .game-layout {
     display: block;
     padding: 0 24px 60px;
@@ -575,11 +430,6 @@ input[type="range"]::-webkit-slider-thumb {
     padding: 14px 0 20px;
     border-right: 0;
     border-bottom: 1px solid #555;
-  }
-
-  .menu-kicker,
-  .menu-foot {
-    display: none;
   }
 
   .mode-menu > button {
@@ -615,15 +465,6 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 @media (max-width: 620px) {
-  .game-header {
-    display: block;
-    padding: 28px 20px 20px;
-  }
-
-  .header-actions {
-    margin-top: 23px;
-  }
-
   .game-layout {
     padding-inline: 20px;
   }
@@ -638,17 +479,9 @@ input[type="range"]::-webkit-slider-thumb {
     font-size: 19px;
   }
 
-  .mode-menu button small {
-    display: none;
-  }
-
   .site-corner-logo {
     width: 190px;
     margin-inline: 20px;
-  }
-
-  .preview-heading > span {
-    display: none;
   }
 
   .settings-pane {

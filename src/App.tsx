@@ -1,5 +1,3 @@
-"use client";
-
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 
 type Mode = "episode" | "dialogue";
@@ -33,6 +31,7 @@ type StudioState = {
 
 const STAGE = { width: 1280, height: 720 };
 const BG_FRAME = { x: 150, y: 91, width: 980, height: 406 };
+const STORAGE_KEY = "signal-archive-v10";
 
 const PALETTES = {
   ultraviolet: {
@@ -284,6 +283,7 @@ function processBackground(image: HTMLImageElement, state: StudioState) {
 }
 
 const TITLE_X_SCALE = 0.87;
+const TITLE_FONT = '"Zato Display", "Arial Black", Arial, sans-serif';
 
 function trackedWidth(ctx: CanvasRenderingContext2D, text: string, tracking: number) {
   return Array.from(text).reduce((sum, character) => sum + ctx.measureText(character).width, 0)
@@ -293,7 +293,7 @@ function trackedWidth(ctx: CanvasRenderingContext2D, text: string, tracking: num
 function fitTitleFont(ctx: CanvasRenderingContext2D, title: string, preferredSize: number, tracking: number) {
   let size = preferredSize;
   while (size > 54) {
-    ctx.font = `${size}px "Arial Black", Arial, sans-serif`;
+    ctx.font = `${size}px ${TITLE_FONT}`;
     if (trackedWidth(ctx, title, tracking) * TITLE_X_SCALE <= 900) break;
     size -= 2;
   }
@@ -323,7 +323,7 @@ function createEpisodeLayer(state: StudioState) {
   const cleanCtx = clean.getContext("2d")!;
   const title = (state.title || "UNTITLED").toUpperCase();
   const fontSize = fitTitleFont(cleanCtx, title, state.titleSize, state.tracking);
-  cleanCtx.font = `${fontSize}px "Arial Black", Arial, sans-serif`;
+  cleanCtx.font = `${fontSize}px ${TITLE_FONT}`;
   const rawTitleWidth = trackedWidth(cleanCtx, title, state.tracking);
   const titleWidth = rawTitleWidth * TITLE_X_SCALE;
   const titleLeft = (STAGE.width - titleWidth) / 2;
@@ -335,7 +335,7 @@ function createEpisodeLayer(state: StudioState) {
   cleanCtx.save();
   cleanCtx.translate(titleLeft, 0);
   cleanCtx.scale(TITLE_X_SCALE, 1);
-  cleanCtx.font = `${fontSize}px "Arial Black", Arial, sans-serif`;
+  cleanCtx.font = `${fontSize}px ${TITLE_FONT}`;
   drawTrackedText(cleanCtx, title, 0, 442, state.tracking);
   cleanCtx.restore();
 
@@ -481,6 +481,17 @@ function download(url: string, filename: string) {
   anchor.click();
 }
 
+function loadStoredState(): StudioState {
+  const saved = window.localStorage.getItem(STORAGE_KEY);
+  if (!saved) return DEFAULT_STATE;
+  try {
+    return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+  } catch {
+    window.localStorage.removeItem(STORAGE_KEY);
+    return DEFAULT_STATE;
+  }
+}
+
 function Slider({
   label,
   value,
@@ -505,10 +516,11 @@ function Slider({
   );
 }
 
-export default function Home() {
+export default function App() {
   const [mode, setMode] = useState<Mode>("episode");
-  const [state, setState] = useState<StudioState>(DEFAULT_STATE);
+  const [state, setState] = useState<StudioState>(loadStoredState);
   const [imageData, setImageData] = useState<string | null>(null);
+  const [imageRevision, setImageRevision] = useState(0);
   const [fontReady, setFontReady] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -523,17 +535,10 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    document.fonts.load("30px 'Zato Courier'").finally(() => setFontReady(true));
-  }, []);
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem("signal-archive-v10");
-    if (!saved) return;
-    try {
-      setState({ ...DEFAULT_STATE, ...JSON.parse(saved) });
-    } catch {
-      window.localStorage.removeItem("signal-archive-v10");
-    }
+    Promise.all([
+      document.fonts.load("30px 'Zato Courier'"),
+      document.fonts.load("230px 'Zato Display'"),
+    ]).finally(() => setFontReady(true));
   }, []);
 
   useEffect(() => {
@@ -541,12 +546,17 @@ export default function Home() {
       imageRef.current = null;
       return;
     }
+    let cancelled = false;
     const image = new Image();
     image.onload = () => {
+      if (cancelled) return;
       imageRef.current = image;
-      if (canvasRef.current) renderCanvas(canvasRef.current, image, mode, state);
+      setImageRevision((revision) => revision + 1);
     };
     image.src = imageData;
+    return () => {
+      cancelled = true;
+    };
   }, [imageData]);
 
   useEffect(() => {
@@ -554,7 +564,7 @@ export default function Home() {
       if (canvasRef.current) renderCanvas(canvasRef.current, imageRef.current, mode, state);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [mode, state, imageData, fontReady]);
+  }, [mode, state, imageData, imageRevision, fontReady]);
 
   const loadImageBlob = (blob: Blob) => {
     const reader = new FileReader();
@@ -589,7 +599,7 @@ export default function Home() {
   };
 
   const save = () => {
-    window.localStorage.setItem("signal-archive-v10", JSON.stringify(state));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   };
 
   const exportCurrent = () => {
