@@ -197,6 +197,8 @@ button {
 .preview-area {
   padding: 0 var(--content-gap);
   min-width: 0;
+  display: flex;
+  align-items: center;
 }
 
 .preview-heading {
@@ -252,7 +254,7 @@ button {
 .empty-signal {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 40.83%;
   transform: translate(-50%, -50%);
   min-width: 240px;
   padding: 26px 30px 22px;

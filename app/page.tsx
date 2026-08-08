@@ -501,7 +501,7 @@ export default function Home() {
             <canvas ref={canvasRef} width={STAGE.width} height={STAGE.height} aria-label={`${activeMode.label}预览`} />
             {!imageData && mode !== "episode" && (
               <button className="empty-signal" onClick={() => fileRef.current?.click()}>
-                <strong>选择一张实景照片</strong>
+                <strong>选择图片</strong>
               </button>
             )}
           </div>
