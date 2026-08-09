@@ -1,10 +1,40 @@
-import { StrictMode } from "react";
+import { Component, StrictMode } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 
+class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("编辑器运行时错误", error, info);
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <main className="game-shell notranslate" translate="no">
+        <section className="workspace-error" role="alert">
+          <h1>编辑器遇到了一个界面错误</h1>
+          <p>工程仍保存在本机。重新载入即可恢复，不会清除已经保存的场景。</p>
+          <button type="button" onClick={() => window.location.reload()}>重新载入编辑器</button>
+          <details><summary>错误信息</summary><code>{this.state.error.message}</code></details>
+        </section>
+        <img className="site-corner-logo" src="/brand/zato-game-scene-generator.png" alt="Z.A.T.O. Game Scene Generator" />
+      </main>
+    );
+  }
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
   </StrictMode>,
 );

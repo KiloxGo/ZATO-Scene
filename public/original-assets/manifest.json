@@ -1,0 +1,2322 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "original:sprites/asya/fbod.png",
+      "kind": "sprite",
+      "group": "阿莎雅 · 立绘",
+      "name": "fbod",
+      "url": "/original-assets/sprites/asya/fbod.png"
+    },
+    {
+      "id": "original:sprites/asya/fbodgray.png",
+      "kind": "sprite",
+      "group": "阿莎雅 · 立绘",
+      "name": "fbodgray",
+      "url": "/original-assets/sprites/asya/fbodgray.png"
+    },
+    {
+      "id": "original:sprites/asya/side as ah.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "ah",
+      "url": "/original-assets/sprites/asya/side as ah.png"
+    },
+    {
+      "id": "original:sprites/asya/side as ah2.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "ah2",
+      "url": "/original-assets/sprites/asya/side as ah2.png"
+    },
+    {
+      "id": "original:sprites/asya/side as annoyed.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "annoyed",
+      "url": "/original-assets/sprites/asya/side as annoyed.png"
+    },
+    {
+      "id": "original:sprites/asya/side as awkward.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "awkward",
+      "url": "/original-assets/sprites/asya/side as awkward.png"
+    },
+    {
+      "id": "original:sprites/asya/side as babble.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "babble",
+      "url": "/original-assets/sprites/asya/side as babble.png"
+    },
+    {
+      "id": "original:sprites/asya/side as bitter.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "bitter",
+      "url": "/original-assets/sprites/asya/side as bitter.png"
+    },
+    {
+      "id": "original:sprites/asya/side as blank.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "blank",
+      "url": "/original-assets/sprites/asya/side as blank.png"
+    },
+    {
+      "id": "original:sprites/asya/side as calm.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "calm",
+      "url": "/original-assets/sprites/asya/side as calm.png"
+    },
+    {
+      "id": "original:sprites/asya/side as concern.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "concern",
+      "url": "/original-assets/sprites/asya/side as concern.png"
+    },
+    {
+      "id": "original:sprites/asya/side as despair.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "despair",
+      "url": "/original-assets/sprites/asya/side as despair.png"
+    },
+    {
+      "id": "original:sprites/asya/side as despairr.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "despairr",
+      "url": "/original-assets/sprites/asya/side as despairr.png"
+    },
+    {
+      "id": "original:sprites/asya/side as ehh.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "ehh",
+      "url": "/original-assets/sprites/asya/side as ehh.png"
+    },
+    {
+      "id": "original:sprites/asya/side as happy.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "happy",
+      "url": "/original-assets/sprites/asya/side as happy.png"
+    },
+    {
+      "id": "original:sprites/asya/side as hmm.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "hmm",
+      "url": "/original-assets/sprites/asya/side as hmm.png"
+    },
+    {
+      "id": "original:sprites/asya/side as kya.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "kya",
+      "url": "/original-assets/sprites/asya/side as kya.png"
+    },
+    {
+      "id": "original:sprites/asya/side as neutral.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "neutral",
+      "url": "/original-assets/sprites/asya/side as neutral.png"
+    },
+    {
+      "id": "original:sprites/asya/side as pout.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "pout",
+      "url": "/original-assets/sprites/asya/side as pout.png"
+    },
+    {
+      "id": "original:sprites/asya/side as ramble.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "ramble",
+      "url": "/original-assets/sprites/asya/side as ramble.png"
+    },
+    {
+      "id": "original:sprites/asya/side as red.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "red",
+      "url": "/original-assets/sprites/asya/side as red.png"
+    },
+    {
+      "id": "original:sprites/asya/side as sad.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "sad",
+      "url": "/original-assets/sprites/asya/side as sad.png"
+    },
+    {
+      "id": "original:sprites/asya/side as sadaway.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "sadaway",
+      "url": "/original-assets/sprites/asya/side as sadaway.png"
+    },
+    {
+      "id": "original:sprites/asya/side as serene.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "serene",
+      "url": "/original-assets/sprites/asya/side as serene.png"
+    },
+    {
+      "id": "original:sprites/asya/side as shock.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "shock",
+      "url": "/original-assets/sprites/asya/side as shock.png"
+    },
+    {
+      "id": "original:sprites/asya/side as smile.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "smile",
+      "url": "/original-assets/sprites/asya/side as smile.png"
+    },
+    {
+      "id": "original:sprites/asya/side as soft.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "soft",
+      "url": "/original-assets/sprites/asya/side as soft.png"
+    },
+    {
+      "id": "original:sprites/asya/side as sullen.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "sullen",
+      "url": "/original-assets/sprites/asya/side as sullen.png"
+    },
+    {
+      "id": "original:sprites/asya/side as sullen2.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "sullen2",
+      "url": "/original-assets/sprites/asya/side as sullen2.png"
+    },
+    {
+      "id": "original:sprites/asya/side as surprised.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "surprised",
+      "url": "/original-assets/sprites/asya/side as surprised.png"
+    },
+    {
+      "id": "original:sprites/asya/side as sus.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "sus",
+      "url": "/original-assets/sprites/asya/side as sus.png"
+    },
+    {
+      "id": "original:sprites/asya/side as troubled.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "troubled",
+      "url": "/original-assets/sprites/asya/side as troubled.png"
+    },
+    {
+      "id": "original:sprites/asya/side as uff.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "uff",
+      "url": "/original-assets/sprites/asya/side as uff.png"
+    },
+    {
+      "id": "original:sprites/asya/side as um.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "um",
+      "url": "/original-assets/sprites/asya/side as um.png"
+    },
+    {
+      "id": "original:sprites/asya/side as woah.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "woah",
+      "url": "/original-assets/sprites/asya/side as woah.png"
+    },
+    {
+      "id": "original:sprites/asya/side as wtf.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "wtf",
+      "url": "/original-assets/sprites/asya/side as wtf.png"
+    },
+    {
+      "id": "original:sprites/asya/side as yay.png",
+      "kind": "portrait",
+      "group": "阿莎雅头像",
+      "name": "yay",
+      "url": "/original-assets/sprites/asya/side as yay.png"
+    },
+    {
+      "id": "original:bgs/asyakitchen.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "asyakitchen",
+      "url": "/original-assets/bgs/asyakitchen.png"
+    },
+    {
+      "id": "original:bgs/asyaroomday.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "asyaroomday",
+      "url": "/original-assets/bgs/asyaroomday.png"
+    },
+    {
+      "id": "original:bgs/asyaroomnight.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "asyaroomnight",
+      "url": "/original-assets/bgs/asyaroomnight.png"
+    },
+    {
+      "id": "original:bgs/barracks day.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "barracks day",
+      "url": "/original-assets/bgs/barracks day.png"
+    },
+    {
+      "id": "original:bgs/barracks night.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "barracks night",
+      "url": "/original-assets/bgs/barracks night.png"
+    },
+    {
+      "id": "original:bgs/black1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "black1",
+      "url": "/original-assets/bgs/black1.png"
+    },
+    {
+      "id": "original:bgs/blocks.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "blocks",
+      "url": "/original-assets/bgs/blocks.png"
+    },
+    {
+      "id": "original:bgs/bodyshop.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "bodyshop",
+      "url": "/original-assets/bgs/bodyshop.png"
+    },
+    {
+      "id": "original:bgs/branch.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "branch",
+      "url": "/original-assets/bgs/branch.png"
+    },
+    {
+      "id": "original:bgs/cafe1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cafe1",
+      "url": "/original-assets/bgs/cafe1.png"
+    },
+    {
+      "id": "original:bgs/cafe2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cafe2",
+      "url": "/original-assets/bgs/cafe2.png"
+    },
+    {
+      "id": "original:bgs/cafe3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cafe3",
+      "url": "/original-assets/bgs/cafe3.png"
+    },
+    {
+      "id": "original:bgs/cafe4.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cafe4",
+      "url": "/original-assets/bgs/cafe4.png"
+    },
+    {
+      "id": "original:bgs/cafe5.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cafe5",
+      "url": "/original-assets/bgs/cafe5.png"
+    },
+    {
+      "id": "original:bgs/carfix.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "carfix",
+      "url": "/original-assets/bgs/carfix.png"
+    },
+    {
+      "id": "original:bgs/carfix_red.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "carfix_red",
+      "url": "/original-assets/bgs/carfix_red.png"
+    },
+    {
+      "id": "original:bgs/cinema.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cinema",
+      "url": "/original-assets/bgs/cinema.png"
+    },
+    {
+      "id": "original:bgs/cinemablur.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cinemablur",
+      "url": "/original-assets/bgs/cinemablur.png"
+    },
+    {
+      "id": "original:bgs/cinemahalfblur.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "cinemahalfblur",
+      "url": "/original-assets/bgs/cinemahalfblur.png"
+    },
+    {
+      "id": "original:bgs/classroom.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "classroom",
+      "url": "/original-assets/bgs/classroom.png"
+    },
+    {
+      "id": "original:bgs/clock.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "clock",
+      "url": "/original-assets/bgs/clock.png"
+    },
+    {
+      "id": "original:bgs/dk.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "dk",
+      "url": "/original-assets/bgs/dk.png"
+    },
+    {
+      "id": "original:bgs/dvor.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "dvor",
+      "url": "/original-assets/bgs/dvor.png"
+    },
+    {
+      "id": "original:bgs/dvornight.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "dvornight",
+      "url": "/original-assets/bgs/dvornight.png"
+    },
+    {
+      "id": "original:bgs/dvory.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "dvory",
+      "url": "/original-assets/bgs/dvory.png"
+    },
+    {
+      "id": "original:bgs/garages.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "garages",
+      "url": "/original-assets/bgs/garages.png"
+    },
+    {
+      "id": "original:bgs/garagessummer.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "garagessummer",
+      "url": "/original-assets/bgs/garagessummer.png"
+    },
+    {
+      "id": "original:bgs/garagessummerb1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "garagessummerb1",
+      "url": "/original-assets/bgs/garagessummerb1.png"
+    },
+    {
+      "id": "original:bgs/garagessummerb2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "garagessummerb2",
+      "url": "/original-assets/bgs/garagessummerb2.png"
+    },
+    {
+      "id": "original:bgs/garagessummerb3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "garagessummerb3",
+      "url": "/original-assets/bgs/garagessummerb3.png"
+    },
+    {
+      "id": "original:bgs/hospi.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "hospi",
+      "url": "/original-assets/bgs/hospi.png"
+    },
+    {
+      "id": "original:bgs/inej.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "inej",
+      "url": "/original-assets/bgs/inej.png"
+    },
+    {
+      "id": "original:bgs/inej2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "inej2",
+      "url": "/original-assets/bgs/inej2.png"
+    },
+    {
+      "id": "original:bgs/inej3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "inej3",
+      "url": "/original-assets/bgs/inej3.png"
+    },
+    {
+      "id": "original:bgs/inej4.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "inej4",
+      "url": "/original-assets/bgs/inej4.png"
+    },
+    {
+      "id": "original:bgs/inejb1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "inejb1",
+      "url": "/original-assets/bgs/inejb1.png"
+    },
+    {
+      "id": "original:bgs/inejb2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "inejb2",
+      "url": "/original-assets/bgs/inejb2.png"
+    },
+    {
+      "id": "original:bgs/inejb3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "inejb3",
+      "url": "/original-assets/bgs/inejb3.png"
+    },
+    {
+      "id": "original:bgs/kult.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "kult",
+      "url": "/original-assets/bgs/kult.png"
+    },
+    {
+      "id": "original:bgs/library.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "library",
+      "url": "/original-assets/bgs/library.png"
+    },
+    {
+      "id": "original:bgs/library2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "library2",
+      "url": "/original-assets/bgs/library2.png"
+    },
+    {
+      "id": "original:bgs/library3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "library3",
+      "url": "/original-assets/bgs/library3.png"
+    },
+    {
+      "id": "original:bgs/library4.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "library4",
+      "url": "/original-assets/bgs/library4.png"
+    },
+    {
+      "id": "original:bgs/library5.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "library5",
+      "url": "/original-assets/bgs/library5.png"
+    },
+    {
+      "id": "original:bgs/line.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "line",
+      "url": "/original-assets/bgs/line.png"
+    },
+    {
+      "id": "original:bgs/mainstreet_ppl.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "mainstreet_ppl",
+      "url": "/original-assets/bgs/mainstreet_ppl.png"
+    },
+    {
+      "id": "original:bgs/marinadoor.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "marinadoor",
+      "url": "/original-assets/bgs/marinadoor.png"
+    },
+    {
+      "id": "original:bgs/marinahome.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "marinahome",
+      "url": "/original-assets/bgs/marinahome.png"
+    },
+    {
+      "id": "original:bgs/marinakitchen.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "marinakitchen",
+      "url": "/original-assets/bgs/marinakitchen.png"
+    },
+    {
+      "id": "original:bgs/mural.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "mural",
+      "url": "/original-assets/bgs/mural.png"
+    },
+    {
+      "id": "original:bgs/nii.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "nii",
+      "url": "/original-assets/bgs/nii.png"
+    },
+    {
+      "id": "original:bgs/niihall.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "niihall",
+      "url": "/original-assets/bgs/niihall.png"
+    },
+    {
+      "id": "original:bgs/phone.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "phone",
+      "url": "/original-assets/bgs/phone.png"
+    },
+    {
+      "id": "original:bgs/photos.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "photos",
+      "url": "/original-assets/bgs/photos.png"
+    },
+    {
+      "id": "original:bgs/playground.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "playground",
+      "url": "/original-assets/bgs/playground.png"
+    },
+    {
+      "id": "original:bgs/podyezdasya.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdasya",
+      "url": "/original-assets/bgs/podyezdasya.png"
+    },
+    {
+      "id": "original:bgs/podyezdasya1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdasya1",
+      "url": "/original-assets/bgs/podyezdasya1.png"
+    },
+    {
+      "id": "original:bgs/podyezdira.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdira",
+      "url": "/original-assets/bgs/podyezdira.png"
+    },
+    {
+      "id": "original:bgs/podyezdira1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdira1",
+      "url": "/original-assets/bgs/podyezdira1.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina",
+      "url": "/original-assets/bgs/podyezdmarina.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina1",
+      "url": "/original-assets/bgs/podyezdmarina1.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina10.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina10",
+      "url": "/original-assets/bgs/podyezdmarina10.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina11.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina11",
+      "url": "/original-assets/bgs/podyezdmarina11.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina2",
+      "url": "/original-assets/bgs/podyezdmarina2.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina3",
+      "url": "/original-assets/bgs/podyezdmarina3.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina4.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina4",
+      "url": "/original-assets/bgs/podyezdmarina4.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina5.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina5",
+      "url": "/original-assets/bgs/podyezdmarina5.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina6.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina6",
+      "url": "/original-assets/bgs/podyezdmarina6.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina7.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina7",
+      "url": "/original-assets/bgs/podyezdmarina7.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina8.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina8",
+      "url": "/original-assets/bgs/podyezdmarina8.png"
+    },
+    {
+      "id": "original:bgs/podyezdmarina9.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdmarina9",
+      "url": "/original-assets/bgs/podyezdmarina9.png"
+    },
+    {
+      "id": "original:bgs/podyezdroof.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "podyezdroof",
+      "url": "/original-assets/bgs/podyezdroof.png"
+    },
+    {
+      "id": "original:bgs/polarnight.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "polarnight",
+      "url": "/original-assets/bgs/polarnight.png"
+    },
+    {
+      "id": "original:bgs/polarnight_dark.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "polarnight_dark",
+      "url": "/original-assets/bgs/polarnight_dark.png"
+    },
+    {
+      "id": "original:bgs/ppulse1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "ppulse1",
+      "url": "/original-assets/bgs/ppulse1.png"
+    },
+    {
+      "id": "original:bgs/ppulse2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "ppulse2",
+      "url": "/original-assets/bgs/ppulse2.png"
+    },
+    {
+      "id": "original:bgs/ppulse3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "ppulse3",
+      "url": "/original-assets/bgs/ppulse3.png"
+    },
+    {
+      "id": "original:bgs/ppulse4.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "ppulse4",
+      "url": "/original-assets/bgs/ppulse4.png"
+    },
+    {
+      "id": "original:bgs/ppulse5.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "ppulse5",
+      "url": "/original-assets/bgs/ppulse5.png"
+    },
+    {
+      "id": "original:bgs/roofs.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "roofs",
+      "url": "/original-assets/bgs/roofs.png"
+    },
+    {
+      "id": "original:bgs/roofsnight.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "roofsnight",
+      "url": "/original-assets/bgs/roofsnight.png"
+    },
+    {
+      "id": "original:bgs/sceneglitch.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sceneglitch",
+      "url": "/original-assets/bgs/sceneglitch.png"
+    },
+    {
+      "id": "original:bgs/sch_back.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_back",
+      "url": "/original-assets/bgs/sch_back.png"
+    },
+    {
+      "id": "original:bgs/sch_back_night.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_back_night",
+      "url": "/original-assets/bgs/sch_back_night.png"
+    },
+    {
+      "id": "original:bgs/sch_close.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_close",
+      "url": "/original-assets/bgs/sch_close.png"
+    },
+    {
+      "id": "original:bgs/sch_corridor.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_corridor",
+      "url": "/original-assets/bgs/sch_corridor.png"
+    },
+    {
+      "id": "original:bgs/sch_stand.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_stand",
+      "url": "/original-assets/bgs/sch_stand.png"
+    },
+    {
+      "id": "original:bgs/sch_street.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_street",
+      "url": "/original-assets/bgs/sch_street.png"
+    },
+    {
+      "id": "original:bgs/sch_street_night.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_street_night",
+      "url": "/original-assets/bgs/sch_street_night.png"
+    },
+    {
+      "id": "original:bgs/sch_window.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sch_window",
+      "url": "/original-assets/bgs/sch_window.png"
+    },
+    {
+      "id": "original:bgs/school.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "school",
+      "url": "/original-assets/bgs/school.png"
+    },
+    {
+      "id": "original:bgs/school_night.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "school_night",
+      "url": "/original-assets/bgs/school_night.png"
+    },
+    {
+      "id": "original:bgs/skyblue.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "skyblue",
+      "url": "/original-assets/bgs/skyblue.png"
+    },
+    {
+      "id": "original:bgs/skydark.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "skydark",
+      "url": "/original-assets/bgs/skydark.png"
+    },
+    {
+      "id": "original:bgs/skygray.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "skygray",
+      "url": "/original-assets/bgs/skygray.png"
+    },
+    {
+      "id": "original:bgs/skysummer.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "skysummer",
+      "url": "/original-assets/bgs/skysummer.png"
+    },
+    {
+      "id": "original:bgs/stairs.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "stairs",
+      "url": "/original-assets/bgs/stairs.png"
+    },
+    {
+      "id": "original:bgs/stairs2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "stairs2",
+      "url": "/original-assets/bgs/stairs2.png"
+    },
+    {
+      "id": "original:bgs/store.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "store",
+      "url": "/original-assets/bgs/store.png"
+    },
+    {
+      "id": "original:bgs/street.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "street",
+      "url": "/original-assets/bgs/street.png"
+    },
+    {
+      "id": "original:bgs/street2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "street2",
+      "url": "/original-assets/bgs/street2.png"
+    },
+    {
+      "id": "original:bgs/street2night.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "street2night",
+      "url": "/original-assets/bgs/street2night.png"
+    },
+    {
+      "id": "original:bgs/streetlight.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "streetlight",
+      "url": "/original-assets/bgs/streetlight.png"
+    },
+    {
+      "id": "original:bgs/streetlightg.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "streetlightg",
+      "url": "/original-assets/bgs/streetlightg.png"
+    },
+    {
+      "id": "original:bgs/streetnightedit.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "streetnightedit",
+      "url": "/original-assets/bgs/streetnightedit.png"
+    },
+    {
+      "id": "original:bgs/studesk.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "studesk",
+      "url": "/original-assets/bgs/studesk.png"
+    },
+    {
+      "id": "original:bgs/sunrise1.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sunrise1",
+      "url": "/original-assets/bgs/sunrise1.png"
+    },
+    {
+      "id": "original:bgs/sunrise2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "sunrise2",
+      "url": "/original-assets/bgs/sunrise2.png"
+    },
+    {
+      "id": "original:bgs/toilet_girls.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "toilet_girls",
+      "url": "/original-assets/bgs/toilet_girls.png"
+    },
+    {
+      "id": "original:bgs/toilet_mens.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "toilet_mens",
+      "url": "/original-assets/bgs/toilet_mens.png"
+    },
+    {
+      "id": "original:bgs/tower.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "tower",
+      "url": "/original-assets/bgs/tower.png"
+    },
+    {
+      "id": "original:bgs/tundra.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "tundra",
+      "url": "/original-assets/bgs/tundra.png"
+    },
+    {
+      "id": "original:bgs/tvroom.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "tvroom",
+      "url": "/original-assets/bgs/tvroom.png"
+    },
+    {
+      "id": "original:bgs/vents.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "vents",
+      "url": "/original-assets/bgs/vents.png"
+    },
+    {
+      "id": "original:bgs/vents_red.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "vents_red",
+      "url": "/original-assets/bgs/vents_red.png"
+    },
+    {
+      "id": "original:bgs/white.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "white",
+      "url": "/original-assets/bgs/white.png"
+    },
+    {
+      "id": "original:bgs/windowexit.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "windowexit",
+      "url": "/original-assets/bgs/windowexit.png"
+    },
+    {
+      "id": "original:bgs/windowexit2.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "windowexit2",
+      "url": "/original-assets/bgs/windowexit2.png"
+    },
+    {
+      "id": "original:bgs/windowexit3.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "windowexit3",
+      "url": "/original-assets/bgs/windowexit3.png"
+    },
+    {
+      "id": "original:bgs/windowexit4.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "windowexit4",
+      "url": "/original-assets/bgs/windowexit4.png"
+    },
+    {
+      "id": "original:bgs/windowexit5.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "windowexit5",
+      "url": "/original-assets/bgs/windowexit5.png"
+    },
+    {
+      "id": "original:bgs/windowexit6.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "windowexit6",
+      "url": "/original-assets/bgs/windowexit6.png"
+    },
+    {
+      "id": "original:bgs/zatobgs.png",
+      "kind": "background",
+      "group": "背景",
+      "name": "zatobgs",
+      "url": "/original-assets/bgs/zatobgs.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjannoyed.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjannoyed",
+      "url": "/original-assets/sprites/garin/jacket/gjannoyed.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjdoubt.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjdoubt",
+      "url": "/original-assets/sprites/garin/jacket/gjdoubt.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjgrin.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjgrin",
+      "url": "/original-assets/sprites/garin/jacket/gjgrin.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjlaugh.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjlaugh",
+      "url": "/original-assets/sprites/garin/jacket/gjlaugh.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjneutral.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjneutral",
+      "url": "/original-assets/sprites/garin/jacket/gjneutral.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjsad.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjsad",
+      "url": "/original-assets/sprites/garin/jacket/gjsad.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjsmile.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjsmile",
+      "url": "/original-assets/sprites/garin/jacket/gjsmile.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjugh.png",
+      "kind": "sprite",
+      "group": "加林 · jacket",
+      "name": "gjugh",
+      "url": "/original-assets/sprites/garin/jacket/gjugh.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/guannoyed.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "guannoyed",
+      "url": "/original-assets/sprites/garin/uniform/guannoyed.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gubw.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "gubw",
+      "url": "/original-assets/sprites/garin/uniform/gubw.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gudoubt.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "gudoubt",
+      "url": "/original-assets/sprites/garin/uniform/gudoubt.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gulaugh.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "gulaugh",
+      "url": "/original-assets/sprites/garin/uniform/gulaugh.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/guneutral.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "guneutral",
+      "url": "/original-assets/sprites/garin/uniform/guneutral.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gupanic.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "gupanic",
+      "url": "/original-assets/sprites/garin/uniform/gupanic.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gusmile.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "gusmile",
+      "url": "/original-assets/sprites/garin/uniform/gusmile.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gusmirk.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "gusmirk",
+      "url": "/original-assets/sprites/garin/uniform/gusmirk.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/guugh.png",
+      "kind": "sprite",
+      "group": "加林 · uniform",
+      "name": "guugh",
+      "url": "/original-assets/sprites/garin/uniform/guugh.png"
+    },
+    {
+      "id": "original:sprites/lev/lev1.png",
+      "kind": "sprite",
+      "group": "列夫 · 立绘",
+      "name": "lev1",
+      "url": "/original-assets/sprites/lev/lev1.png"
+    },
+    {
+      "id": "original:sprites/lev/lev2.png",
+      "kind": "sprite",
+      "group": "列夫 · 立绘",
+      "name": "lev2",
+      "url": "/original-assets/sprites/lev/lev2.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcangry.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcangry",
+      "url": "/original-assets/sprites/marina/coat/mcangry.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcannoyed.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcannoyed",
+      "url": "/original-assets/sprites/marina/coat/mcannoyed.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcchallenge.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcchallenge",
+      "url": "/original-assets/sprites/marina/coat/mcchallenge.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcehh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcehh",
+      "url": "/original-assets/sprites/marina/coat/mcehh.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mchmm.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mchmm",
+      "url": "/original-assets/sprites/marina/coat/mchmm.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mchuh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mchuh",
+      "url": "/original-assets/sprites/marina/coat/mchuh.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mclearn.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mclearn",
+      "url": "/original-assets/sprites/marina/coat/mclearn.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcmbub.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcmbub",
+      "url": "/original-assets/sprites/marina/coat/mcmbub.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcneutral.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcneutral",
+      "url": "/original-assets/sprites/marina/coat/mcneutral.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcsad.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcsad",
+      "url": "/original-assets/sprites/marina/coat/mcsad.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcserious.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcserious",
+      "url": "/original-assets/sprites/marina/coat/mcserious.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcshock.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcshock",
+      "url": "/original-assets/sprites/marina/coat/mcshock.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcsigh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcsigh",
+      "url": "/original-assets/sprites/marina/coat/mcsigh.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcsmug.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcsmug",
+      "url": "/original-assets/sprites/marina/coat/mcsmug.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcsoft.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcsoft",
+      "url": "/original-assets/sprites/marina/coat/mcsoft.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcstern.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcstern",
+      "url": "/original-assets/sprites/marina/coat/mcstern.png"
+    },
+    {
+      "id": "original:sprites/marina/coat/mcyay.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat",
+      "name": "mcyay",
+      "url": "/original-assets/sprites/marina/coat/mcyay.png"
+    },
+    {
+      "id": "original:sprites/marina/coat-d/cdaway.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat-d",
+      "name": "cdaway",
+      "url": "/original-assets/sprites/marina/coat-d/cdaway.png"
+    },
+    {
+      "id": "original:sprites/marina/coat-d/cddepressed.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat-d",
+      "name": "cddepressed",
+      "url": "/original-assets/sprites/marina/coat-d/cddepressed.png"
+    },
+    {
+      "id": "original:sprites/marina/coat-d/cdstern.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · coat-d",
+      "name": "cdstern",
+      "url": "/original-assets/sprites/marina/coat-d/cdstern.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhaway.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhaway",
+      "url": "/original-assets/sprites/marina/home/mhaway.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhcynical.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhcynical",
+      "url": "/original-assets/sprites/marina/home/mhcynical.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhdepressed.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhdepressed",
+      "url": "/original-assets/sprites/marina/home/mhdepressed.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhehh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhehh",
+      "url": "/original-assets/sprites/marina/home/mhehh.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhmbub.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhmbub",
+      "url": "/original-assets/sprites/marina/home/mhmbub.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhneutral.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhneutral",
+      "url": "/original-assets/sprites/marina/home/mhneutral.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhsad.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhsad",
+      "url": "/original-assets/sprites/marina/home/mhsad.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhsigh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhsigh",
+      "url": "/original-assets/sprites/marina/home/mhsigh.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhsoft.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhsoft",
+      "url": "/original-assets/sprites/marina/home/mhsoft.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhstern.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhstern",
+      "url": "/original-assets/sprites/marina/home/mhstern.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhsurprise.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhsurprise",
+      "url": "/original-assets/sprites/marina/home/mhsurprise.png"
+    },
+    {
+      "id": "original:sprites/marina/home/mhyay.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · home",
+      "name": "mhyay",
+      "url": "/original-assets/sprites/marina/home/mhyay.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/blur1.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "blur1",
+      "url": "/original-assets/sprites/marina/uniform/blur1.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/blur2.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "blur2",
+      "url": "/original-assets/sprites/marina/uniform/blur2.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/blur3.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "blur3",
+      "url": "/original-assets/sprites/marina/uniform/blur3.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/blur4.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "blur4",
+      "url": "/original-assets/sprites/marina/uniform/blur4.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/blur5.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "blur5",
+      "url": "/original-assets/sprites/marina/uniform/blur5.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/blur6.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "blur6",
+      "url": "/original-assets/sprites/marina/uniform/blur6.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muangry.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muangry",
+      "url": "/original-assets/sprites/marina/uniform/muangry.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muannoyed.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muannoyed",
+      "url": "/original-assets/sprites/marina/uniform/muannoyed.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/mubw.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "mubw",
+      "url": "/original-assets/sprites/marina/uniform/mubw.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/mubwclear.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "mubwclear",
+      "url": "/original-assets/sprites/marina/uniform/mubwclear.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muchallenge.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muchallenge",
+      "url": "/original-assets/sprites/marina/uniform/muchallenge.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muehh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muehh",
+      "url": "/original-assets/sprites/marina/uniform/muehh.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muhmm.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muhmm",
+      "url": "/original-assets/sprites/marina/uniform/muhmm.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muhuh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muhuh",
+      "url": "/original-assets/sprites/marina/uniform/muhuh.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/mulearn.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "mulearn",
+      "url": "/original-assets/sprites/marina/uniform/mulearn.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/mumbub.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "mumbub",
+      "url": "/original-assets/sprites/marina/uniform/mumbub.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muneutral.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muneutral",
+      "url": "/original-assets/sprites/marina/uniform/muneutral.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/musad.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "musad",
+      "url": "/original-assets/sprites/marina/uniform/musad.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muserious.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muserious",
+      "url": "/original-assets/sprites/marina/uniform/muserious.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/mushock.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "mushock",
+      "url": "/original-assets/sprites/marina/uniform/mushock.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/musigh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "musigh",
+      "url": "/original-assets/sprites/marina/uniform/musigh.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/musmug.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "musmug",
+      "url": "/original-assets/sprites/marina/uniform/musmug.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/musoft.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "musoft",
+      "url": "/original-assets/sprites/marina/uniform/musoft.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/mustern.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "mustern",
+      "url": "/original-assets/sprites/marina/uniform/mustern.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform/muyay.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform",
+      "name": "muyay",
+      "url": "/original-assets/sprites/marina/uniform/muyay.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdaway.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdaway",
+      "url": "/original-assets/sprites/marina/uniform-d/mdaway.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdcynical.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdcynical",
+      "url": "/original-assets/sprites/marina/uniform-d/mdcynical.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mddepressed.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mddepressed",
+      "url": "/original-assets/sprites/marina/uniform-d/mddepressed.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdehh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdehh",
+      "url": "/original-assets/sprites/marina/uniform-d/mdehh.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdmbub.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdmbub",
+      "url": "/original-assets/sprites/marina/uniform-d/mdmbub.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdneutral.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdneutral",
+      "url": "/original-assets/sprites/marina/uniform-d/mdneutral.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdsad.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdsad",
+      "url": "/original-assets/sprites/marina/uniform-d/mdsad.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdsigh.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdsigh",
+      "url": "/original-assets/sprites/marina/uniform-d/mdsigh.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdsoft.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdsoft",
+      "url": "/original-assets/sprites/marina/uniform-d/mdsoft.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdstern.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdstern",
+      "url": "/original-assets/sprites/marina/uniform-d/mdstern.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdsurprise.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdsurprise",
+      "url": "/original-assets/sprites/marina/uniform-d/mdsurprise.png"
+    },
+    {
+      "id": "original:sprites/marina/uniform-d/mdyay.png",
+      "kind": "sprite",
+      "group": "玛丽娜 · uniform-d",
+      "name": "mdyay",
+      "url": "/original-assets/sprites/marina/uniform-d/mdyay.png"
+    },
+    {
+      "id": "original:sprites/tosya/tbuu.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tbuu",
+      "url": "/original-assets/sprites/tosya/tbuu.png"
+    },
+    {
+      "id": "original:sprites/tosya/tehh.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tehh",
+      "url": "/original-assets/sprites/tosya/tehh.png"
+    },
+    {
+      "id": "original:sprites/tosya/thehe.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "thehe",
+      "url": "/original-assets/sprites/tosya/thehe.png"
+    },
+    {
+      "id": "original:sprites/tosya/tmbub.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tmbub",
+      "url": "/original-assets/sprites/tosya/tmbub.png"
+    },
+    {
+      "id": "original:sprites/tosya/tneutral.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tneutral",
+      "url": "/original-assets/sprites/tosya/tneutral.png"
+    },
+    {
+      "id": "original:sprites/tosya/touf.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "touf",
+      "url": "/original-assets/sprites/tosya/touf.png"
+    },
+    {
+      "id": "original:sprites/tosya/tshock.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tshock",
+      "url": "/original-assets/sprites/tosya/tshock.png"
+    },
+    {
+      "id": "original:sprites/tosya/tsonic.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tsonic",
+      "url": "/original-assets/sprites/tosya/tsonic.png"
+    },
+    {
+      "id": "original:sprites/tosya/tstare.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tstare",
+      "url": "/original-assets/sprites/tosya/tstare.png"
+    },
+    {
+      "id": "original:sprites/tosya/tuff.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tuff",
+      "url": "/original-assets/sprites/tosya/tuff.png"
+    },
+    {
+      "id": "original:sprites/tosya/twoah.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "twoah",
+      "url": "/original-assets/sprites/tosya/twoah.png"
+    },
+    {
+      "id": "original:sprites/tosya/tyay.png",
+      "kind": "sprite",
+      "group": "托夏 · 立绘",
+      "name": "tyay",
+      "url": "/original-assets/sprites/tosya/tyay.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijaway.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijaway",
+      "url": "/original-assets/sprites/ira/jacket/ijaway.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijcringe.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijcringe",
+      "url": "/original-assets/sprites/ira/jacket/ijcringe.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijehh.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijehh",
+      "url": "/original-assets/sprites/ira/jacket/ijehh.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijehh_red.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijehh_red",
+      "url": "/original-assets/sprites/ira/jacket/ijehh_red.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijflip.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijflip",
+      "url": "/original-assets/sprites/ira/jacket/ijflip.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijglare.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijglare",
+      "url": "/original-assets/sprites/ira/jacket/ijglare.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijglarec.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijglarec",
+      "url": "/original-assets/sprites/ira/jacket/ijglarec.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijneutral.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijneutral",
+      "url": "/original-assets/sprites/ira/jacket/ijneutral.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijpuzzled.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijpuzzled",
+      "url": "/original-assets/sprites/ira/jacket/ijpuzzled.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijshy.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijshy",
+      "url": "/original-assets/sprites/ira/jacket/ijshy.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijsmile.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijsmile",
+      "url": "/original-assets/sprites/ira/jacket/ijsmile.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijstare.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijstare",
+      "url": "/original-assets/sprites/ira/jacket/ijstare.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijsurprise.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijsurprise",
+      "url": "/original-assets/sprites/ira/jacket/ijsurprise.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijtense.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijtense",
+      "url": "/original-assets/sprites/ira/jacket/ijtense.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijtsun.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijtsun",
+      "url": "/original-assets/sprites/ira/jacket/ijtsun.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijyell.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijyell",
+      "url": "/original-assets/sprites/ira/jacket/ijyell.png"
+    },
+    {
+      "id": "original:sprites/ira/jacket/ijyellc.png",
+      "kind": "sprite",
+      "group": "伊拉 · jacket",
+      "name": "ijyellc",
+      "url": "/original-assets/sprites/ira/jacket/ijyellc.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iuaway.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iuaway",
+      "url": "/original-assets/sprites/ira/uniform/iuaway.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iucompass.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iucompass",
+      "url": "/original-assets/sprites/ira/uniform/iucompass.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iucringe.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iucringe",
+      "url": "/original-assets/sprites/ira/uniform/iucringe.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iuehh.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iuehh",
+      "url": "/original-assets/sprites/ira/uniform/iuehh.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iuflip.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iuflip",
+      "url": "/original-assets/sprites/ira/uniform/iuflip.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iuglare.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iuglare",
+      "url": "/original-assets/sprites/ira/uniform/iuglare.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iugray.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iugray",
+      "url": "/original-assets/sprites/ira/uniform/iugray.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iugraygrad.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iugraygrad",
+      "url": "/original-assets/sprites/ira/uniform/iugraygrad.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iuneutral.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iuneutral",
+      "url": "/original-assets/sprites/ira/uniform/iuneutral.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iupuzzled.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iupuzzled",
+      "url": "/original-assets/sprites/ira/uniform/iupuzzled.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iushy.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iushy",
+      "url": "/original-assets/sprites/ira/uniform/iushy.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iusmile.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iusmile",
+      "url": "/original-assets/sprites/ira/uniform/iusmile.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iustare.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iustare",
+      "url": "/original-assets/sprites/ira/uniform/iustare.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iusurprise.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iusurprise",
+      "url": "/original-assets/sprites/ira/uniform/iusurprise.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iutense.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iutense",
+      "url": "/original-assets/sprites/ira/uniform/iutense.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iutsun.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iutsun",
+      "url": "/original-assets/sprites/ira/uniform/iutsun.png"
+    },
+    {
+      "id": "original:sprites/ira/uniform/iuyell.png",
+      "kind": "sprite",
+      "group": "伊拉 · uniform",
+      "name": "iuyell",
+      "url": "/original-assets/sprites/ira/uniform/iuyell.png"
+    },
+    {
+      "id": "original:cgs/doit.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "doit",
+      "url": "/original-assets/cgs/doit.png"
+    },
+    {
+      "id": "original:cgs/endneutral.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "endneutral",
+      "url": "/original-assets/cgs/endneutral.png"
+    },
+    {
+      "id": "original:cgs/endsad.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "endsad",
+      "url": "/original-assets/cgs/endsad.png"
+    },
+    {
+      "id": "original:cgs/endsmile.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "endsmile",
+      "url": "/original-assets/cgs/endsmile.png"
+    },
+    {
+      "id": "original:cgs/endsurprised.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "endsurprised",
+      "url": "/original-assets/cgs/endsurprised.png"
+    },
+    {
+      "id": "original:cgs/endwoah.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "endwoah",
+      "url": "/original-assets/cgs/endwoah.png"
+    },
+    {
+      "id": "original:cgs/endyay.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "endyay",
+      "url": "/original-assets/cgs/endyay.png"
+    },
+    {
+      "id": "original:cgs/holdin1.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "holdin1",
+      "url": "/original-assets/cgs/holdin1.png"
+    },
+    {
+      "id": "original:cgs/holdin2.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "holdin2",
+      "url": "/original-assets/cgs/holdin2.png"
+    },
+    {
+      "id": "original:cgs/holdout.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "holdout",
+      "url": "/original-assets/cgs/holdout.png"
+    },
+    {
+      "id": "original:cgs/irahug.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "irahug",
+      "url": "/original-assets/cgs/irahug.png"
+    },
+    {
+      "id": "original:cgs/is_bored.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "is_bored",
+      "url": "/original-assets/cgs/is_bored.png"
+    },
+    {
+      "id": "original:cgs/is_neutral.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "is_neutral",
+      "url": "/original-assets/cgs/is_neutral.png"
+    },
+    {
+      "id": "original:cgs/is_soft.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "is_soft",
+      "url": "/original-assets/cgs/is_soft.png"
+    },
+    {
+      "id": "original:cgs/mirror.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "mirror",
+      "url": "/original-assets/cgs/mirror.png"
+    },
+    {
+      "id": "original:cgs/sit.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "sit",
+      "url": "/original-assets/cgs/sit.png"
+    },
+    {
+      "id": "original:cgs/sit2.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "sit2",
+      "url": "/original-assets/cgs/sit2.png"
+    },
+    {
+      "id": "original:cgs/sludge.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "sludge",
+      "url": "/original-assets/cgs/sludge.png"
+    },
+    {
+      "id": "original:cgs/sludge2.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "sludge2",
+      "url": "/original-assets/cgs/sludge2.png"
+    },
+    {
+      "id": "original:cgs/sludge3.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "sludge3",
+      "url": "/original-assets/cgs/sludge3.png"
+    },
+    {
+      "id": "original:cgs/sludge4.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "sludge4",
+      "url": "/original-assets/cgs/sludge4.png"
+    },
+    {
+      "id": "original:cgs/tea-frown.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tea-frown",
+      "url": "/original-assets/cgs/tea-frown.png"
+    },
+    {
+      "id": "original:cgs/tea-frownaway.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tea-frownaway",
+      "url": "/original-assets/cgs/tea-frownaway.png"
+    },
+    {
+      "id": "original:cgs/tea-learn.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tea-learn",
+      "url": "/original-assets/cgs/tea-learn.png"
+    },
+    {
+      "id": "original:cgs/tea-smile.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tea-smile",
+      "url": "/original-assets/cgs/tea-smile.png"
+    },
+    {
+      "id": "original:cgs/tea-yay.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tea-yay",
+      "url": "/original-assets/cgs/tea-yay.png"
+    },
+    {
+      "id": "original:cgs/tea-yayaway.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tea-yayaway",
+      "url": "/original-assets/cgs/tea-yayaway.png"
+    },
+    {
+      "id": "original:cgs/teai-frown.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "teai-frown",
+      "url": "/original-assets/cgs/teai-frown.png"
+    },
+    {
+      "id": "original:cgs/teai-huh.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "teai-huh",
+      "url": "/original-assets/cgs/teai-huh.png"
+    },
+    {
+      "id": "original:cgs/teai-smile.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "teai-smile",
+      "url": "/original-assets/cgs/teai-smile.png"
+    },
+    {
+      "id": "original:cgs/teai-yay.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "teai-yay",
+      "url": "/original-assets/cgs/teai-yay.png"
+    },
+    {
+      "id": "original:cgs/teatimecafe.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "teatimecafe",
+      "url": "/original-assets/cgs/teatimecafe.png"
+    },
+    {
+      "id": "original:cgs/throw.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "throw",
+      "url": "/original-assets/cgs/throw.png"
+    },
+    {
+      "id": "original:cgs/throw2.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "throw2",
+      "url": "/original-assets/cgs/throw2.png"
+    },
+    {
+      "id": "original:cgs/tosya.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tosya",
+      "url": "/original-assets/cgs/tosya.png"
+    },
+    {
+      "id": "original:cgs/tosyablur.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tosyablur",
+      "url": "/original-assets/cgs/tosyablur.png"
+    },
+    {
+      "id": "original:cgs/tosyaclear.png",
+      "kind": "background",
+      "group": "CG",
+      "name": "tosyaclear",
+      "url": "/original-assets/cgs/tosyaclear.png"
+    }
+  ]
+}

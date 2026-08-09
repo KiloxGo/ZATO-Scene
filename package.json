@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "assets:manifest": "node scripts/generate-original-manifest.mjs",
+    "build": "npm run assets:manifest && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "npm run build && node --test tests/static-site.test.mjs",
     "lint": "eslint src tests vite.config.ts"
