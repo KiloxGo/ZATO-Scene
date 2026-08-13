@@ -1,4 +1,5 @@
-import type { ProcessingSettings } from "./model";
+import { assetElementSize } from "./model";
+import type { AssetElement, ProcessingSettings } from "./model";
 import { PALETTES } from "./palettes";
 
 function seeded(seed: number) {
@@ -31,17 +32,18 @@ function paletteSample(palette: readonly string[], value: number) {
 
 export function drawCover(
   ctx: CanvasRenderingContext2D,
-  image: HTMLImageElement,
+  image: AssetElement,
   x: number,
   y: number,
   width: number,
   height: number,
   settings: Pick<ProcessingSettings, "zoom" | "cropX" | "cropY">,
 ) {
-  const baseScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const source = assetElementSize(image);
+  const baseScale = Math.max(width / source.width, height / source.height);
   const scale = baseScale * (settings.zoom / 100);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
+  const drawWidth = source.width * scale;
+  const drawHeight = source.height * scale;
   const overflowX = drawWidth - width;
   const overflowY = drawHeight - height;
   const drawX = x - overflowX * (settings.cropX / 100);

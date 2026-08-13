@@ -134,6 +134,21 @@ test("plays chapter cards through an automatic black fade transition", async () 
   assert.match(standalone, /scene\.entryType==='episode'/);
 });
 
+test("supports unprocessed GIF and video backgrounds in the browser and standalone player", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const model = await readFile(new URL("../src/model.ts", import.meta.url), "utf8");
+  const renderer = await readFile(new URL("../src/renderer.ts", import.meta.url), "utf8");
+  const standalone = await readFile(new URL("../src/standaloneExport.ts", import.meta.url), "utf8");
+  assert.match(app, /image\/gif,video\/mp4,video\/webm,video\/ogg/);
+  assert.match(app, /document\.createElement\("video"\)/);
+  assert.match(app, /GIF \/ 视频背景保留原始动态画面，不参与色彩处理/);
+  assert.match(model, /HTMLImageElement \| HTMLVideoElement/);
+  assert.match(renderer, /isDynamicAsset\(image\) \|\| scene\.background\.processing\.treatment === "original"/);
+  assert.match(standalone, /blobToDataUrl\(backgroundAsset\.blob\)/);
+  assert.match(standalone, /<div id="mediaClip"><video id="media" muted loop playsinline>/);
+  assert.match(standalone, /dynamicBackground/);
+});
+
 test("emits application assets", async () => {
   const assets = await readdir(new URL("../dist/assets", import.meta.url));
   assert.ok(assets.some((name) => name.endsWith(".js")));

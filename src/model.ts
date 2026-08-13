@@ -6,7 +6,18 @@ export const EPISODE_STORAGE_KEY = "signal-archive-v11-episode";
 
 export type Mode = "episode" | "dialogue";
 export type AssetKind = "background" | "sprite" | "portrait";
-export type AssetMap = ReadonlyMap<string, HTMLImageElement>;
+export type AssetElement = HTMLImageElement | HTMLVideoElement;
+export type AssetMap = ReadonlyMap<string, AssetElement>;
+
+export function isDynamicAsset(element: AssetElement | undefined) {
+  return element instanceof HTMLVideoElement || element?.dataset.mimeType === "image/gif";
+}
+
+export function assetElementSize(element: AssetElement) {
+  return element instanceof HTMLVideoElement
+    ? { width: element.videoWidth, height: element.videoHeight }
+    : { width: element.naturalWidth, height: element.naturalHeight };
+}
 
 export type ProcessingSettings = {
   palette: PaletteName;

@@ -10,10 +10,12 @@ import {
   createScene,
   normalizeProject,
   normalizeScene,
+  isDynamicAsset,
   setComponentEnabled,
 } from "./model";
 import type {
   AssetKind,
+  AssetElement,
   EpisodeState,
   Mode,
   ProcessingSettings,
@@ -225,7 +227,9 @@ function AssetShelf({
           title={asset.name}
           onClick={() => onSelect(asset.id)}
         >
-          <img src={urls.get(asset.id)} alt="" />
+          {asset.mimeType.startsWith("video/")
+            ? <video src={urls.get(asset.id)} muted loop playsInline preload="metadata" aria-hidden="true" />
+            : <img src={urls.get(asset.id)} alt="" />}
           <span>{asset.name}</span>
         </button>
       ))}
@@ -278,11 +282,30 @@ function OriginalAssetShelf({
   );
 }
 
-function imageFromAsset(asset: StoredAsset) {
-  return new Promise<{ id: string; image: HTMLImageElement; url: string }>((resolve, reject) => {
+function mediaFromAsset(asset: StoredAsset) {
+  return new Promise<{ id: string; element: AssetElement; url: string }>((resolve, reject) => {
     const url = URL.createObjectURL(asset.blob);
+    if (asset.mimeType.startsWith("video/")) {
+      const video = document.createElement("video");
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.dataset.mimeType = asset.mimeType;
+      video.onloadeddata = () => {
+        void video.play().catch(() => undefined);
+        resolve({ id: asset.id, element: video, url });
+      };
+      video.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error(`无法读取视频素材：${asset.name}`));
+      };
+      video.src = url;
+      return;
+    }
     const image = new Image();
-    image.onload = () => resolve({ id: asset.id, image, url });
+    image.dataset.mimeType = asset.mimeType;
+    image.onload = () => resolve({ id: asset.id, element: image, url });
     image.onerror = () => {
       URL.revokeObjectURL(url);
       reject(new Error(`无法读取素材：${asset.name}`));
@@ -297,7 +320,7 @@ export default function App() {
   const [project, setProject] = useState<StoryProject>(createProject);
   const [draftScene, setDraftScene] = useState<Scene>(() => createScene(1));
   const [activeSceneId, setActiveSceneId] = useState("");
-  const [assetImages, setAssetImages] = useState<Map<string, HTMLImageElement>>(new Map());
+  const [assetImages, setAssetImages] = useState<Map<string, AssetElement>>(new Map());
   const [assetRecords, setAssetRecords] = useState<StoredAsset[]>([]);
   const [assetUrls, setAssetUrls] = useState<Map<string, string>>(new Map());
   const [originalAssets, setOriginalAssets] = useState<OriginalAsset[]>([]);
@@ -321,6 +344,9 @@ export default function App() {
     ? assetRecords.find((asset) => asset.id === activeScene.background.assetId)
     : undefined;
   const activeBackgroundIsOriginalCg = isOriginalCgAsset(activeBackgroundAsset);
+  const activeBackgroundIsDynamic = activeBackgroundAsset?.mimeType === "image/gif"
+    || activeBackgroundAsset?.mimeType.startsWith("video/")
+    || false;
 
   useEffect(() => {
     Promise.all([
@@ -343,7 +369,7 @@ export default function App() {
         if (storedAssets.some((asset, index) => asset.blob !== visualAssets[index].blob)) {
           await saveStoredAssets(storedAssets);
         }
-        const loadedAssets = await Promise.all(storedAssets.map(imageFromAsset));
+        const loadedAssets = await Promise.all(storedAssets.map(mediaFromAsset));
         if (cancelled) {
           loadedAssets.forEach((asset) => URL.revokeObjectURL(asset.url));
           return;
@@ -352,7 +378,7 @@ export default function App() {
           normalizeProject(storedProject?.scenes?.length ? storedProject : migrateLegacyProject()),
           storedAssets,
         );
-        setAssetImages(new Map(loadedAssets.map((asset) => [asset.id, asset.image])));
+        setAssetImages(new Map(loadedAssets.map((asset) => [asset.id, asset.element])));
         setAssetRecords(storedAssets);
         setAssetUrls(new Map(loadedAssets.map((asset) => [asset.id, asset.url] as const)));
         setProject(nextProject);
@@ -407,7 +433,10 @@ export default function App() {
       if (!canvasRef.current) return;
       if (mode === "episode") renderEpisode(canvasRef.current, episode);
       else if (activeScene) renderScene(canvasRef.current, activeScene, assetImages, { timeMs: time });
-      if (mode === "dialogue" && activeScene?.snow.enabled) frame = requestAnimationFrame(draw);
+      const dynamicBackground = activeScene.background.assetId
+        ? isDynamicAsset(assetImages.get(activeScene.background.assetId))
+        : false;
+      if (mode === "dialogue" && (activeScene?.snow.enabled || dynamicBackground)) frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
@@ -476,8 +505,8 @@ export default function App() {
     try {
       const stored = await saveAsset(blob, kind, name, source);
       setAssetRecords((current) => [...current.filter((asset) => asset.id !== stored.id), stored]);
-      const runtime = await imageFromAsset(stored);
-      setAssetImages((current) => new Map(current).set(runtime.id, runtime.image));
+      const runtime = await mediaFromAsset(stored);
+      setAssetImages((current) => new Map(current).set(runtime.id, runtime.element));
       setAssetUrls((current) => new Map(current).set(runtime.id, runtime.url));
       if (kind === "background") {
         updateScene((scene) => ({
@@ -569,7 +598,7 @@ export default function App() {
       const visualAssets = imported.assets.filter((asset) => ["background", "sprite", "portrait"].includes(asset.kind));
       const importedAssets = await Promise.all(visualAssets.map(normalizeOriginalBackgroundAsset));
       const normalizedProject = preserveOriginalCgTreatment(normalizeProject(imported.project), importedAssets);
-      const runtimeAssets = await Promise.all(importedAssets.map(imageFromAsset));
+      const runtimeAssets = await Promise.all(importedAssets.map(mediaFromAsset));
       await Promise.all([saveStoredAssets(importedAssets), saveProject(normalizedProject)]);
       setAssetRecords((current) => {
         const merged = new Map(current.map((asset) => [asset.id, asset]));
@@ -578,7 +607,7 @@ export default function App() {
       });
       setAssetImages((current) => {
         const merged = new Map(current);
-        runtimeAssets.forEach((asset) => merged.set(asset.id, asset.image));
+        runtimeAssets.forEach((asset) => merged.set(asset.id, asset.element));
         return merged;
       });
       setAssetUrls((current) => {
@@ -739,7 +768,7 @@ export default function App() {
     }
     try {
       setSaveStatus("saving");
-      const html = await createStandaloneHtml(project, assetImages);
+      const html = await createStandaloneHtml(project, assetImages, assetRecords);
       const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
       const safeTitle = (project.title || "未命名作品").replace(/[\\/:*?"<>|]/g, "-");
       download(url, `${safeTitle}.html`);
@@ -865,7 +894,9 @@ export default function App() {
                 <OriginalAssetShelf kind="background" assets={originalAssets} onImport={importOriginalAsset} />
                 <p className="setting-label">显示方式</p>
                 <Segmented value={activeScene.background.layout} options={[{ value: "framed", label: "框内" }, { value: "fullscreen", label: "全屏" }]} onChange={(layout) => patchSceneComponent("background", { layout })} />
-                {activeBackgroundIsOriginalCg ? (
+                {activeBackgroundIsDynamic ? (
+                  <p className="original-cg-note">GIF / 视频背景保留原始动态画面，不参与色彩处理；大文件会占用较多浏览器本地空间</p>
+                ) : activeBackgroundIsOriginalCg ? (
                   <p className="original-cg-note">原作 CG 保留原图，不参与色彩处理</p>
                 ) : (
                   <details className="settings-disclosure">
@@ -961,7 +992,7 @@ export default function App() {
       </section>
 
       <img className="site-corner-logo" src="/brand/zato-game-scene-generator.png" alt="Z.A.T.O. Game Scene Generator" />
-      <input ref={backgroundInputRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseAsset("background")} />
+      <input ref={backgroundInputRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/ogg" onChange={chooseAsset("background")} />
       <input ref={spriteInputRef} className="hidden-input" type="file" accept="image/png,image/webp" onChange={chooseAsset("sprite")} />
       <input ref={portraitInputRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseAsset("portrait")} />
       <input ref={projectInputRef} className="hidden-input" type="file" accept=".json,.zato,application/json" onChange={importProjectBundle} />

@@ -523,7 +523,8 @@ button {
   border-color: #aaa9a4;
 }
 
-.asset-shelf img {
+.asset-shelf img,
+.asset-shelf video {
   width: 100%;
   height: 58px;
   display: block;

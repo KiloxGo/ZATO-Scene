@@ -1,6 +1,6 @@
 import { drawCover, processBackground } from "./imageProcessing";
-import { BG_FRAME, STAGE } from "./model";
-import type { AssetMap, EpisodeState, Scene } from "./model";
+import { BG_FRAME, STAGE, assetElementSize, isDynamicAsset } from "./model";
+import type { AssetElement, AssetMap, EpisodeState, Scene } from "./model";
 
 const TITLE_X_SCALE = 0.87;
 const TITLE_FONT = '"Zato Display", "Arial Black", Arial, sans-serif';
@@ -140,14 +140,14 @@ function drawBackground(ctx: CanvasRenderingContext2D, scene: Scene, assets: Ass
   const frame = framed ? BG_FRAME : { x: 0, y: 0, width: STAGE.width, height: STAGE.height };
   const image = scene.background.assetId ? assets.get(scene.background.assetId) : undefined;
   if (image) {
-    if (scene.background.processing.treatment === "original") {
+    if (isDynamicAsset(image) || scene.background.processing.treatment === "original") {
       ctx.save();
       ctx.beginPath();
       ctx.rect(frame.x, frame.y, frame.width, frame.height);
       ctx.clip();
       drawCover(ctx, image, frame.x, frame.y, frame.width, frame.height, scene.background.processing);
       ctx.restore();
-    } else {
+    } else if (image instanceof HTMLImageElement) {
       ctx.drawImage(getProcessedBackground(image, scene, frame.width, frame.height), frame.x, frame.y);
     }
   }
@@ -160,15 +160,16 @@ function drawBackground(ctx: CanvasRenderingContext2D, scene: Scene, assets: Ass
 
 function drawContain(
   ctx: CanvasRenderingContext2D,
-  image: HTMLImageElement,
+  image: AssetElement,
   x: number,
   y: number,
   width: number,
   height: number,
 ) {
-  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
+  const source = assetElementSize(image);
+  const scale = Math.min(width / source.width, height / source.height);
+  const drawWidth = source.width * scale;
+  const drawHeight = source.height * scale;
   ctx.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
 }
 
@@ -179,9 +180,10 @@ function drawSprite(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetMa
   if (!image) return;
   // Original standing sprites are authored on a 720 px-high transparent
   // canvas, so 100% maps one-to-one to the stage height.
+  const source = assetElementSize(image);
   const targetHeight = STAGE.height * (component.scale / 100);
-  const scale = targetHeight / image.naturalHeight;
-  const width = image.naturalWidth * scale;
+  const scale = targetHeight / source.height;
+  const width = source.width * scale;
   const anchors = { left: STAGE.width * 0.34, center: STAGE.width * 0.5, right: STAGE.width * 0.66 };
   const centerX = anchors[component.position] + component.offsetX;
   // Original sprites stand on the stage floor. The dialogue box is painted
@@ -317,6 +319,7 @@ function drawDialogue(ctx: CanvasRenderingContext2D, scene: Scene, assets: Asset
 export type RenderSceneOptions = {
   visibleCharacters?: number;
   timeMs?: number;
+  transparentStage?: boolean;
 };
 
 export function renderScene(
@@ -327,8 +330,10 @@ export function renderScene(
 ) {
   const ctx = canvas.getContext("2d")!;
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, STAGE.width, STAGE.height);
+  if (!options.transparentStage) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, STAGE.width, STAGE.height);
+  }
   drawBackground(ctx, scene, assets);
 
   if (scene.date.enabled) {
