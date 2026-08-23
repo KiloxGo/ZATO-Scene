@@ -38,7 +38,9 @@ export function referencedAssetIds(project: StoryProject) {
   const ids = new Set<string>();
   project.scenes.forEach((scene) => {
     if (scene.background.assetId) ids.add(scene.background.assetId);
-    if (scene.sprite.assetId) ids.add(scene.sprite.assetId);
+    scene.sprites.items.forEach((sprite) => {
+      if (sprite.assetId) ids.add(sprite.assetId);
+    });
     if (scene.portrait.assetId) ids.add(scene.portrait.assetId);
   });
   return ids;

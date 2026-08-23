@@ -173,9 +173,8 @@ function drawContain(
   ctx.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
 }
 
-function drawSprite(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetMap) {
-  const component = scene.sprite;
-  if (!component.enabled || !component.assetId) return;
+function drawSprite(ctx: CanvasRenderingContext2D, component: Scene["sprites"]["items"][number], assets: AssetMap) {
+  if (!component.visible || !component.assetId) return;
   const image = assets.get(component.assetId);
   if (!image) return;
   // Original standing sprites are authored on a 720 px-high transparent
@@ -198,6 +197,11 @@ function drawSprite(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetMa
   }
   ctx.drawImage(image, x, y, width, targetHeight);
   ctx.restore();
+}
+
+function drawSprites(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetMap) {
+  if (!scene.sprites.enabled) return;
+  scene.sprites.items.forEach((component) => drawSprite(ctx, component, assets));
 }
 
 function drawSnow(ctx: CanvasRenderingContext2D, scene: Scene, timeMs: number) {
@@ -342,7 +346,7 @@ export function renderScene(
     ctx.fillText(scene.date.text, scene.date.x, scene.date.y);
   }
 
-  drawSprite(ctx, scene, assets);
+  drawSprites(ctx, scene, assets);
   drawSnow(ctx, scene, options.timeMs ?? 0);
   drawDialogue(ctx, scene, assets, options.visibleCharacters ?? Number.POSITIVE_INFINITY);
 }

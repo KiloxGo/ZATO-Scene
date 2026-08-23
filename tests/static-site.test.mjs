@@ -49,10 +49,10 @@ test("keeps component switches stable around translation extensions", async () =
   assert.match(app, /className="component-section-body" hidden={!enabled}/);
   assert.match(app, /data-state={enabled \? "开" : "关"}/);
   assert.match(app, /role="switch"/);
-  for (const component of ["background", "date", "sprite", "portrait", "nameplate", "dialogue", "snow", "menu"]) {
+  for (const component of ["background", "date", "sprites", "portrait", "nameplate", "dialogue", "snow", "menu"]) {
     assert.match(app, new RegExp(`toggleSceneComponent\\("${component}", enabled\\)`));
   }
-  assert.doesNotMatch(app, /patchSceneComponent\("(?:background|date|sprite|portrait|nameplate|dialogue|snow|menu)", \{ enabled \}\)/);
+  assert.doesNotMatch(app, /patchSceneComponent\("(?:background|date|sprites|portrait|nameplate|dialogue|snow|menu)", \{ enabled \}\)/);
   assert.match(styles, /\.component-section-body\[hidden\]/);
   assert.match(main, /class AppErrorBoundary/);
   assert.match(model, /export function normalizeScene/);
@@ -73,6 +73,23 @@ test("anchors sprites to the stage floor behind the dialogue box", async () => {
   assert.match(renderer, /const targetHeight = STAGE\.height \* \(component\.scale \/ 100\)/);
   assert.match(renderer, /const bottom = STAGE\.height/);
   assert.doesNotMatch(renderer, /scene\.dialogue\.y \+ 8/);
+});
+
+test("supports ordered multi-sprite layers and migrates legacy scenes", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const model = await readFile(new URL("../src/model.ts", import.meta.url), "utf8");
+  const renderer = await readFile(new URL("../src/renderer.ts", import.meta.url), "utf8");
+  const bundle = await readFile(new URL("../src/projectBundle.ts", import.meta.url), "utf8");
+  assert.match(model, /sprites: SpritesComponent/);
+  assert.match(model, /items: SpriteInstance\[\]/);
+  assert.match(model, /legacySprite/);
+  assert.match(model, /export function createSpriteInstance/);
+  assert.match(app, /＋ 添加立绘/);
+  assert.match(app, /moveSprite/);
+  assert.match(app, /removeSprite/);
+  assert.match(app, /水平微调/);
+  assert.match(renderer, /scene\.sprites\.items\.forEach/);
+  assert.match(bundle, /scene\.sprites\.items\.forEach/);
 });
 
 test("keeps original assets separate and original CGs unprocessed", async () => {
@@ -141,6 +158,10 @@ test("supports unprocessed GIF and video backgrounds in the browser and standalo
   const standalone = await readFile(new URL("../src/standaloneExport.ts", import.meta.url), "utf8");
   assert.match(app, /image\/gif,video\/mp4,video\/webm,video\/ogg/);
   assert.match(app, /document\.createElement\("video"\)/);
+  assert.match(app, /video\.className = "runtime-media-element"/);
+  assert.match(app, /document\.body\.append\(video\)/);
+  assert.match(app, /asset\.element\.pause\(\)/);
+  assert.match(app, /asset\.element\.remove\(\)/);
   assert.match(app, /GIF \/ 视频背景保留原始动态画面，不参与色彩处理/);
   assert.match(model, /HTMLImageElement \| HTMLVideoElement/);
   assert.match(renderer, /isDynamicAsset\(image\) \|\| scene\.background\.processing\.treatment === "original"/);

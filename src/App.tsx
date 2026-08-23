@@ -8,6 +8,7 @@ import {
   createEpisodeEntry,
   createProject,
   createScene,
+  createSpriteInstance,
   normalizeProject,
   normalizeScene,
   isDynamicAsset,
@@ -21,6 +22,7 @@ import type {
   ProcessingSettings,
   Scene,
   SceneComponentKey,
+  SpriteInstance,
   StoryProject,
 } from "./model";
 import { loadOriginalAssets } from "./originalAssets";
@@ -289,8 +291,10 @@ function mediaFromAsset(asset: StoredAsset) {
       const video = document.createElement("video");
       video.muted = true;
       video.loop = true;
+      video.autoplay = true;
       video.playsInline = true;
       video.preload = "auto";
+      video.className = "runtime-media-element";
       video.dataset.mimeType = asset.mimeType;
       video.onloadeddata = () => {
         void video.play().catch(() => undefined);
@@ -300,6 +304,7 @@ function mediaFromAsset(asset: StoredAsset) {
         URL.revokeObjectURL(url);
         reject(new Error(`无法读取视频素材：${asset.name}`));
       };
+      document.body.append(video);
       video.src = url;
       return;
     }
@@ -334,12 +339,15 @@ export default function App() {
   const portraitInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
   const [draggedSceneId, setDraggedSceneId] = useState<string | null>(null);
+  const [activeSpriteId, setActiveSpriteId] = useState("");
 
   const activeScene = useMemo(
     () => project.scenes.find((scene) => scene.id === activeSceneId) ?? draftScene,
     [activeSceneId, draftScene, project.scenes],
   );
   const activeEntryIsStored = project.scenes.some((scene) => scene.id === activeSceneId);
+  const activeSprite = activeScene.sprites.items.find((sprite) => sprite.id === activeSpriteId)
+    ?? activeScene.sprites.items[0];
   const activeBackgroundAsset = activeScene.background.assetId
     ? assetRecords.find((asset) => asset.id === activeScene.background.assetId)
     : undefined;
@@ -347,6 +355,10 @@ export default function App() {
   const activeBackgroundIsDynamic = activeBackgroundAsset?.mimeType === "image/gif"
     || activeBackgroundAsset?.mimeType.startsWith("video/")
     || false;
+
+  useEffect(() => {
+    if (activeSprite?.id !== activeSpriteId) setActiveSpriteId(activeSprite?.id ?? "");
+  }, [activeSprite?.id, activeSpriteId]);
 
   useEffect(() => {
     Promise.all([
@@ -371,7 +383,13 @@ export default function App() {
         }
         const loadedAssets = await Promise.all(storedAssets.map(mediaFromAsset));
         if (cancelled) {
-          loadedAssets.forEach((asset) => URL.revokeObjectURL(asset.url));
+          loadedAssets.forEach((asset) => {
+            URL.revokeObjectURL(asset.url);
+            if (asset.element instanceof HTMLVideoElement) {
+              asset.element.pause();
+              asset.element.remove();
+            }
+          });
           return;
         }
         const nextProject = preserveOriginalCgTreatment(
@@ -475,6 +493,68 @@ export default function App() {
     updateScene((scene) => setComponentEnabled(scene, component, enabled));
   }, [updateScene]);
 
+  const patchSprite = useCallback((spriteId: string, patch: Partial<SpriteInstance>) => {
+    updateScene((scene) => ({
+      ...scene,
+      sprites: {
+        ...scene.sprites,
+        items: scene.sprites.items.map((sprite) => sprite.id === spriteId ? { ...sprite, ...patch } : sprite),
+      },
+    }));
+  }, [updateScene]);
+
+  const addSprite = useCallback((assetId?: string) => {
+    const index = activeScene.sprites.items.length;
+    const positions: SpriteInstance["position"][] = ["center", "left", "right"];
+    const sprite = {
+      ...createSpriteInstance(index + 1, positions[index % positions.length]),
+      assetId,
+    };
+    setActiveSpriteId(sprite.id);
+    updateScene((scene) => ({
+      ...scene,
+      sprites: {
+        enabled: true,
+        items: [...scene.sprites.items, sprite],
+      },
+    }));
+  }, [activeScene.sprites.items.length, updateScene]);
+
+  const assignSpriteAsset = useCallback((assetId: string) => {
+    if (!activeSprite) {
+      addSprite(assetId);
+      return;
+    }
+    patchSprite(activeSprite.id, { assetId, visible: true });
+    toggleSceneComponent("sprites", true);
+  }, [activeSprite, addSprite, patchSprite, toggleSceneComponent]);
+
+  const moveSprite = useCallback((spriteId: string, direction: -1 | 1) => {
+    updateScene((scene) => {
+      const index = scene.sprites.items.findIndex((sprite) => sprite.id === spriteId);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= scene.sprites.items.length) return scene;
+      const items = [...scene.sprites.items];
+      [items[index], items[target]] = [items[target], items[index]];
+      return { ...scene, sprites: { ...scene.sprites, items } };
+    });
+  }, [updateScene]);
+
+  const removeSprite = useCallback((spriteId: string) => {
+    const index = activeScene.sprites.items.findIndex((sprite) => sprite.id === spriteId);
+    const remaining = activeScene.sprites.items.filter((sprite) => sprite.id !== spriteId);
+    if (activeSpriteId === spriteId) {
+      setActiveSpriteId(remaining[Math.min(index, remaining.length - 1)]?.id ?? "");
+    }
+    updateScene((scene) => {
+      const items = scene.sprites.items.filter((sprite) => sprite.id !== spriteId);
+      return {
+        ...scene,
+        sprites: { ...scene.sprites, enabled: items.length > 0 && scene.sprites.enabled, items },
+      };
+    });
+  }, [activeScene.sprites.items, activeSpriteId, updateScene]);
+
   const patchProcessing = useCallback((patch: Partial<ProcessingSettings>) => {
     updateScene((scene) => ({
       ...scene,
@@ -519,7 +599,7 @@ export default function App() {
           },
         }));
       }
-      if (kind === "sprite") patchSceneComponent("sprite", { assetId: runtime.id, enabled: true });
+      if (kind === "sprite") assignSpriteAsset(runtime.id);
       if (kind === "portrait") patchSceneComponent("portrait", { assetId: runtime.id, enabled: true });
     } catch (error) {
       console.error(error);
@@ -607,7 +687,14 @@ export default function App() {
       });
       setAssetImages((current) => {
         const merged = new Map(current);
-        runtimeAssets.forEach((asset) => merged.set(asset.id, asset.element));
+        runtimeAssets.forEach((asset) => {
+          const previous = merged.get(asset.id);
+          if (previous instanceof HTMLVideoElement && previous !== asset.element) {
+            previous.pause();
+            previous.remove();
+          }
+          merged.set(asset.id, asset.element);
+        });
         return merged;
       });
       setAssetUrls((current) => {
@@ -936,18 +1023,57 @@ export default function App() {
                 <Slider label="垂直位置" value={activeScene.date.y} min={30} max={85} suffix=" px" onChange={(y) => patchSceneComponent("date", { y })} />
               </ToggleSection>
 
-              <ToggleSection title="立绘" enabled={activeScene.sprite.enabled} onToggle={(enabled) => toggleSceneComponent("sprite", enabled)}>
-                <button className="line-button" onClick={() => spriteInputRef.current?.click()}>{activeScene.sprite.assetId ? "更换立绘" : "选择立绘"}<span>→</span></button>
-                <p className="setting-label">本地素材库</p>
-                <AssetShelf kind="sprite" assets={assetRecords} urls={assetUrls} selectedId={activeScene.sprite.assetId} onSelect={(assetId) => patchSceneComponent("sprite", { assetId, enabled: true })} />
-                <p className="setting-label">原作立绘</p>
-                <OriginalAssetShelf kind="sprite" assets={originalAssets} onImport={importOriginalAsset} />
-                <p className="setting-label">位置</p>
-                <Segmented value={activeScene.sprite.position} options={[{ value: "left", label: "左" }, { value: "center", label: "中" }, { value: "right", label: "右" }]} onChange={(position) => patchSceneComponent("sprite", { position })} />
-                <Slider label="缩放" value={activeScene.sprite.scale} min={40} max={160} suffix="%" onChange={(scale) => patchSceneComponent("sprite", { scale })} />
-                <Slider label="水平微调" value={activeScene.sprite.offsetX} min={-300} max={300} suffix=" px" onChange={(offsetX) => patchSceneComponent("sprite", { offsetX })} />
-                <Slider label="垂直微调" value={activeScene.sprite.offsetY} min={-200} max={200} suffix=" px" onChange={(offsetY) => patchSceneComponent("sprite", { offsetY })} />
-                <label className="simple-check"><input type="checkbox" checked={activeScene.sprite.flipX} onChange={(event) => patchSceneComponent("sprite", { flipX: event.target.checked })} /><span>水平翻转</span></label>
+              <ToggleSection title="立绘" enabled={activeScene.sprites.enabled} onToggle={(enabled) => toggleSceneComponent("sprites", enabled)}>
+                <button className="line-button sprite-add-button" onClick={() => addSprite()}><span>＋ 添加立绘</span><b>{activeScene.sprites.items.length}</b></button>
+
+                {activeScene.sprites.items.length > 0 ? (
+                  <div className="sprite-layer-list" aria-label="立绘图层">
+                    {activeScene.sprites.items.map((sprite, index) => {
+                      const asset = assetRecords.find((record) => record.id === sprite.assetId);
+                      return (
+                        <article key={sprite.id} className={`sprite-layer ${activeSprite?.id === sprite.id ? "selected" : ""} ${sprite.visible ? "" : "is-hidden"}`}>
+                          <button type="button" className="sprite-layer-select" onClick={() => setActiveSpriteId(sprite.id)}>
+                            <span className="sprite-layer-thumb">
+                              {sprite.assetId && assetUrls.get(sprite.assetId)
+                                ? <img src={assetUrls.get(sprite.assetId)} alt="" />
+                                : <i>+</i>}
+                            </span>
+                            <span className="sprite-layer-copy">
+                              <b>{String(index + 1).padStart(2, "0")}　{sprite.label}</b>
+                              <small>{asset?.name ?? "尚未选择素材"}</small>
+                            </span>
+                          </button>
+                          <div className="sprite-layer-actions">
+                            <button type="button" title={sprite.visible ? "隐藏" : "显示"} aria-label={sprite.visible ? "隐藏立绘" : "显示立绘"} onClick={() => patchSprite(sprite.id, { visible: !sprite.visible })}>{sprite.visible ? "●" : "○"}</button>
+                            <button type="button" title="后移一层" aria-label="后移一层" disabled={index === 0} onClick={() => moveSprite(sprite.id, -1)}>↓</button>
+                            <button type="button" title="前移一层" aria-label="前移一层" disabled={index === activeScene.sprites.items.length - 1} onClick={() => moveSprite(sprite.id, 1)}>↑</button>
+                            <button type="button" title="删除" aria-label="删除立绘" onClick={() => removeSprite(sprite.id)}>×</button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="empty-assets sprite-empty">这个场景还没有立绘。添加后可分别调整位置与层级。</p>
+                )}
+
+                {activeSprite && (
+                  <div className="sprite-layer-editor">
+                    <h3>当前立绘</h3>
+                    <label className="plain-field"><span>图层名称</span><input value={activeSprite.label} onChange={(event) => patchSprite(activeSprite.id, { label: event.target.value })} /></label>
+                    <button className="line-button" onClick={() => spriteInputRef.current?.click()}>{activeSprite.assetId ? "更换立绘素材" : "选择立绘素材"}<span>→</span></button>
+                    <p className="setting-label">本地素材库</p>
+                    <AssetShelf kind="sprite" assets={assetRecords} urls={assetUrls} selectedId={activeSprite.assetId} onSelect={assignSpriteAsset} />
+                    <p className="setting-label">原作立绘</p>
+                    <OriginalAssetShelf kind="sprite" assets={originalAssets} onImport={importOriginalAsset} />
+                    <p className="setting-label">快捷位置</p>
+                    <Segmented value={activeSprite.position} options={[{ value: "left", label: "左" }, { value: "center", label: "中" }, { value: "right", label: "右" }]} onChange={(position) => patchSprite(activeSprite.id, { position })} />
+                    <Slider label="缩放" value={activeSprite.scale} min={40} max={160} suffix="%" onChange={(scale) => patchSprite(activeSprite.id, { scale })} />
+                    <Slider label="水平微调" value={activeSprite.offsetX} min={-500} max={500} suffix=" px" onChange={(offsetX) => patchSprite(activeSprite.id, { offsetX })} />
+                    <Slider label="垂直微调" value={activeSprite.offsetY} min={-300} max={300} suffix=" px" onChange={(offsetY) => patchSprite(activeSprite.id, { offsetY })} />
+                    <label className="simple-check"><input type="checkbox" checked={activeSprite.flipX} onChange={(event) => patchSprite(activeSprite.id, { flipX: event.target.checked })} /><span>水平翻转</span></label>
+                  </div>
+                )}
               </ToggleSection>
 
               <ToggleSection title="右下头像" enabled={activeScene.portrait.enabled} onToggle={(enabled) => toggleSceneComponent("portrait", enabled)}>

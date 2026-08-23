@@ -47,13 +47,22 @@ export type DateComponent = ToggleComponent & {
   y: number;
 };
 
-export type SpriteComponent = ToggleComponent & {
+export type SpritePosition = "left" | "center" | "right";
+
+export type SpriteInstance = {
+  id: string;
+  label: string;
   assetId?: string;
-  position: "left" | "center" | "right";
+  position: SpritePosition;
   scale: number;
   offsetX: number;
   offsetY: number;
   flipX: boolean;
+  visible: boolean;
+};
+
+export type SpritesComponent = ToggleComponent & {
+  items: SpriteInstance[];
 };
 
 export type PortraitComponent = ToggleComponent & {
@@ -88,7 +97,7 @@ export type Scene = {
   episode?: EpisodeState;
   background: BackgroundComponent;
   date: DateComponent;
-  sprite: SpriteComponent;
+  sprites: SpritesComponent;
   portrait: PortraitComponent;
   nameplate: NameplateComponent;
   dialogue: DialogueComponent;
@@ -96,7 +105,7 @@ export type Scene = {
   snow: SnowComponent;
 };
 
-export type SceneComponentKey = "background" | "date" | "sprite" | "portrait" | "nameplate" | "dialogue" | "menu" | "snow";
+export type SceneComponentKey = "background" | "date" | "sprites" | "portrait" | "nameplate" | "dialogue" | "menu" | "snow";
 
 export type StoryProject = {
   version: 1;
@@ -131,6 +140,19 @@ export function makeId(prefix = "item") {
   return `${prefix}-${random}`;
 }
 
+export function createSpriteInstance(index = 1, position: SpritePosition = "center"): SpriteInstance {
+  return {
+    id: makeId("sprite"),
+    label: `立绘 ${index}`,
+    position,
+    scale: 100,
+    offsetX: 0,
+    offsetY: 0,
+    flipX: false,
+    visible: true,
+  };
+}
+
 export function createScene(index = 1): Scene {
   return {
     id: makeId("scene"),
@@ -154,7 +176,7 @@ export function createScene(index = 1): Scene {
       },
     },
     date: { enabled: true, text: "十二月 三十一日", x: 150, y: 66 },
-    sprite: { enabled: false, position: "center", scale: 100, offsetX: 0, offsetY: 0, flipX: false },
+    sprites: { enabled: false, items: [] },
     portrait: { enabled: false, position: "bottom-right", size: 170 },
     nameplate: { enabled: false, text: "阿莎雅" },
     dialogue: {
@@ -196,7 +218,28 @@ export function createProject(): StoryProject {
 
 export function normalizeScene(scene: Partial<Scene> | null | undefined, index = 1): Scene {
   const defaults = createScene(index);
-  const source = scene ?? {};
+  const source = (scene ?? {}) as Partial<Scene> & {
+    sprite?: Partial<Omit<SpriteInstance, "id" | "label" | "visible"> & ToggleComponent>;
+  };
+  const legacySprite = source.sprite;
+  const sourceItems = Array.isArray(source.sprites?.items) ? source.sprites.items : [];
+  const spriteItems = sourceItems.length > 0
+    ? sourceItems.map((item, spriteIndex) => ({
+        ...createSpriteInstance(spriteIndex + 1),
+        ...item,
+        id: item.id || makeId("sprite"),
+        label: item.label || `立绘 ${spriteIndex + 1}`,
+        visible: item.visible !== false,
+      }))
+    : legacySprite?.assetId || legacySprite?.enabled
+      ? [{
+          ...createSpriteInstance(1),
+          ...legacySprite,
+          id: makeId("sprite"),
+          label: "立绘 1",
+          visible: true,
+        }]
+      : [];
   return {
     id: source.id ?? defaults.id,
     label: source.label ?? defaults.label,
@@ -208,7 +251,12 @@ export function normalizeScene(scene: Partial<Scene> | null | undefined, index =
       processing: { ...defaults.background.processing, ...source.background?.processing },
     },
     date: { ...defaults.date, ...source.date },
-    sprite: { ...defaults.sprite, ...source.sprite },
+    sprites: {
+      ...defaults.sprites,
+      ...source.sprites,
+      enabled: source.sprites?.enabled ?? legacySprite?.enabled ?? defaults.sprites.enabled,
+      items: spriteItems,
+    },
     portrait: { ...defaults.portrait, ...source.portrait },
     nameplate: { ...defaults.nameplate, ...source.nameplate },
     dialogue: { ...defaults.dialogue, ...source.dialogue },
@@ -243,9 +291,14 @@ export function normalizeProject(project: StoryProject): StoryProject {
 }
 
 export function cloneScene(scene: Scene, index: number): Scene {
+  const cloned = structuredClone(scene);
   return {
-    ...structuredClone(scene),
+    ...cloned,
     id: makeId("scene"),
     label: `${scene.label || `场景 ${index}`} 副本`,
+    sprites: {
+      ...cloned.sprites,
+      items: cloned.sprites.items.map((sprite) => ({ ...sprite, id: makeId("sprite") })),
+    },
   };
 }
