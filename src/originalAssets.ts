@@ -21,6 +21,7 @@ export function loadOriginalAssets() {
       if (!response.ok) throw new Error("无法读取原作素材目录");
       return response.json() as Promise<OriginalAssetManifest>;
     })
-    .then((manifest) => manifest.assets);
+    .then((manifest) => manifest.assets)
+    .catch((error) => { manifestPromise = undefined; throw error; });
   return manifestPromise;
 }

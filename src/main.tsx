@@ -3,6 +3,7 @@ import type { ErrorInfo, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
+import "./editorSidebar.css";
 
 class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -21,7 +22,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error
       <main className="game-shell notranslate" translate="no">
         <section className="workspace-error" role="alert">
           <h1>编辑器遇到了一个界面错误</h1>
-          <p>工程仍保存在本机。重新载入即可恢复，不会清除已经保存的场景。</p>
+          <p>已保存的作品仍保留在本机。可重新载入尝试恢复，尚未保存的修改可能无法恢复。</p>
           <button type="button" onClick={() => window.location.reload()}>重新载入编辑器</button>
           <details><summary>错误信息</summary><code>{this.state.error.message}</code></details>
         </section>

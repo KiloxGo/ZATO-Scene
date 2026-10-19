@@ -1,10 +1,12 @@
 import { drawCover, processBackground } from "./imageProcessing";
+import { drawBottomMenu, drawSnow } from "./playbackPainting.js";
 import { BG_FRAME, STAGE, assetElementSize, isDynamicAsset } from "./model";
 import type { AssetElement, AssetMap, EpisodeState, Scene } from "./model";
 
 const TITLE_X_SCALE = 0.87;
 const TITLE_FONT = '"Zato Display", "Arial Black", Arial, sans-serif';
 const processedCache = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>();
+const episodeCache = new Map<string, HTMLCanvasElement>();
 
 function seeded(seed: number) {
   let value = seed >>> 0;
@@ -42,11 +44,12 @@ function drawTrackedText(ctx: CanvasRenderingContext2D, text: string, startX: nu
   });
 }
 
-function createEpisodeLayer(state: EpisodeState) {
+function createEpisodeLayer(state: EpisodeState, scale: number) {
   const clean = document.createElement("canvas");
-  clean.width = STAGE.width;
-  clean.height = STAGE.height;
+  clean.width = STAGE.width * scale;
+  clean.height = STAGE.height * scale;
   const cleanCtx = clean.getContext("2d")!;
+  cleanCtx.scale(scale, scale);
   const title = (state.title || "UNTITLED").toUpperCase();
   const fontSize = fitTitleFont(cleanCtx, title, state.titleSize, state.tracking);
   cleanCtx.font = `${fontSize}px ${TITLE_FONT}`;
@@ -64,10 +67,11 @@ function createEpisodeLayer(state: EpisodeState) {
   cleanCtx.restore();
 
   const damaged = document.createElement("canvas");
-  damaged.width = STAGE.width;
-  damaged.height = STAGE.height;
+  damaged.width = STAGE.width * scale;
+  damaged.height = STAGE.height * scale;
   const ctx = damaged.getContext("2d")!;
-  ctx.drawImage(clean, 0, 0);
+  ctx.scale(scale, scale);
+  ctx.drawImage(clean, 0, 0, STAGE.width, STAGE.height);
   ctx.globalCompositeOperation = "destination-out";
   const random = seeded(9137 + state.distress * 31 + title.length);
   const damageCount = Math.round(state.distress * 4.8);
@@ -90,8 +94,8 @@ function createEpisodeLayer(state: EpisodeState) {
   ctx.globalCompositeOperation = "source-over";
 
   const source = document.createElement("canvas");
-  source.width = STAGE.width;
-  source.height = STAGE.height;
+  source.width = STAGE.width * scale;
+  source.height = STAGE.height * scale;
   source.getContext("2d")!.drawImage(damaged, 0, 0);
   const slices = Math.max(0, Math.round(state.slices / 16));
   const rows = [301, 358, 421, 333, 397];
@@ -100,19 +104,28 @@ function createEpisodeLayer(state: EpisodeState) {
     const height = 2 + random() * 8;
     const shift = (random() - 0.5) * state.slices * 0.55;
     ctx.clearRect(titleLeft - 15, y, titleWidth + 30, height);
-    ctx.drawImage(source, 0, y, STAGE.width, height, shift, y, STAGE.width, height);
+    ctx.drawImage(source, 0, y * scale, STAGE.width * scale, height * scale, shift, y, STAGE.width, height);
   }
   return damaged;
 }
 
 export function renderEpisode(canvas: HTMLCanvasElement, state: EpisodeState, transparent = false) {
   const ctx = canvas.getContext("2d")!;
+  ctx.setTransform(canvas.width / STAGE.width, 0, 0, canvas.height / STAGE.height, 0, 0);
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   if (!transparent) {
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, STAGE.width, STAGE.height);
   }
-  ctx.drawImage(createEpisodeLayer(state), 0, 0);
+  const scale = canvas.width / STAGE.width;
+  const key = `${scale}:${JSON.stringify(state)}:${document.fonts.check("230px 'Zato Display'")}:${document.fonts.check("30px 'Zato Courier'")}`;
+  let layer = episodeCache.get(key);
+  if (!layer) {
+    layer = createEpisodeLayer(state, scale);
+    episodeCache.set(key, layer);
+    if (episodeCache.size > 6) episodeCache.delete(episodeCache.keys().next().value!);
+  }
+  ctx.drawImage(layer, 0, 0, STAGE.width, STAGE.height);
 }
 
 function processingKey(scene: Scene, width: number, height: number) {
@@ -204,55 +217,30 @@ function drawSprites(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetM
   scene.sprites.items.forEach((component) => drawSprite(ctx, component, assets));
 }
 
-function drawSnow(ctx: CanvasRenderingContext2D, scene: Scene, timeMs: number) {
-  if (!scene.snow.enabled) return;
-  const count = Math.round(scene.snow.density * 1.35);
-  const random = seeded(121231);
-  const time = timeMs / 1000;
+function drawDialogueText(ctx: CanvasRenderingContext2D, scene: Scene, visibleCharacters: number) {
+  if (!scene.dialogue.enabled) return;
+  const text = Array.from(scene.dialogue.text).slice(0, Math.max(0, visibleCharacters)).join('');
+  const portraitPadding = scene.portrait.enabled ? scene.portrait.size + 40 : 0;
+  const maxWidth = 980 - 232 - portraitPadding;
+  const lineHeight = scene.dialogue.size * 1.55;
+  let baseline = scene.dialogue.y + 69;
   ctx.save();
-  ctx.fillStyle = scene.snow.color;
-  for (let i = 0; i < count; i += 1) {
-    const startX = random() * STAGE.width;
-    const startY = random() * STAGE.height;
-    const speed = (18 + random() * 38) * (scene.snow.speed / 35);
-    const size = (0.8 + random() * 1.4) * scene.snow.size;
-    const phase = random() * Math.PI * 2;
-    const y = (startY + time * speed) % (STAGE.height + 30) - 15;
-    const x = startX + Math.sin(time * 0.65 + phase) * scene.snow.drift;
-    ctx.globalAlpha = 0.52 + random() * 0.46;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(Math.PI / 4);
-    ctx.fillRect(-size / 2, -size / 2, size, size);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number,
-) {
-  let baseline = y;
-  text.split("\n").forEach((paragraph) => {
-    let line = "";
-    Array.from(paragraph).forEach((character) => {
+  ctx.fillStyle = '#f0f0ed';
+  ctx.font = `${scene.dialogue.size}px SimSun, 'Songti SC', 'Noto Serif SC', serif`;
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const character of Array.from(paragraph)) {
       const next = line + character;
       if (line && ctx.measureText(next).width > maxWidth) {
-        ctx.fillText(line, x, baseline);
+        ctx.fillText(line, 266, baseline);
         line = character;
         baseline += lineHeight;
-      } else {
-        line = next;
-      }
-    });
-    if (line) ctx.fillText(line, x, baseline);
+      } else line = next;
+    }
+    if (line) ctx.fillText(line, 266, baseline);
     baseline += lineHeight;
-  });
+  }
+  ctx.restore();
 }
 
 function drawDialogue(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetMap, visibleCharacters: number) {
@@ -299,31 +287,16 @@ function drawDialogue(ctx: CanvasRenderingContext2D, scene: Scene, assets: Asset
     ctx.fillText(name, x + 20, y + 43);
   }
 
-  const characters = Array.from(scene.dialogue.text);
-  const text = characters.slice(0, Math.max(0, visibleCharacters)).join("");
-  const portraitPadding = scene.portrait.enabled ? scene.portrait.size + 40 : 0;
-  const textLeft = boxX + 116;
-  const maxWidth = boxWidth - 232 - portraitPadding;
-  ctx.fillStyle = "#f0f0ed";
-  ctx.font = `${scene.dialogue.size}px SimSun, 'Songti SC', 'Noto Serif SC', serif`;
-  wrapText(ctx, text, textLeft, boxY + 69, maxWidth, scene.dialogue.size * 1.55);
+  drawDialogueText(ctx, scene, visibleCharacters);
 
-  if (scene.menu.enabled) {
-    ctx.font = "17px SimSun, 'Songti SC', serif";
-    ctx.textAlign = "center";
-    const menuItems = ["返回", "日志", "快进", "自动", "保存", "快存", "快取", "设置"];
-    menuItems.forEach((item, index) => {
-      ctx.fillStyle = index === 0 ? "rgba(112,112,112,.72)" : "rgba(224,224,220,.9)";
-      ctx.fillText(item, STAGE.width / 2 + (index - 3.5) * 52, STAGE.height - 2);
-    });
-    ctx.textAlign = "left";
-  }
+  drawBottomMenu(ctx, scene);
 }
 
 export type RenderSceneOptions = {
   visibleCharacters?: number;
   timeMs?: number;
   transparentStage?: boolean;
+  layer?: "base" | "dialogue";
 };
 
 export function renderScene(
@@ -333,20 +306,23 @@ export function renderScene(
   options: RenderSceneOptions = {},
 ) {
   const ctx = canvas.getContext("2d")!;
+  ctx.setTransform(canvas.width / STAGE.width, 0, 0, canvas.height / STAGE.height, 0, 0);
   ctx.clearRect(0, 0, STAGE.width, STAGE.height);
   if (!options.transparentStage) {
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, STAGE.width, STAGE.height);
   }
-  drawBackground(ctx, scene, assets);
+  if (options.layer !== "dialogue") {
+    drawBackground(ctx, scene, assets);
 
-  if (scene.date.enabled) {
-    ctx.fillStyle = "rgba(243,243,240,.9)";
-    ctx.font = "24px SimSun, 'Songti SC', serif";
-    ctx.fillText(scene.date.text, scene.date.x, scene.date.y);
+    if (scene.date.enabled) {
+      ctx.fillStyle = "rgba(243,243,240,.9)";
+      ctx.font = "24px SimSun, 'Songti SC', serif";
+      ctx.fillText(scene.date.text, scene.date.x, scene.date.y);
+    }
+
+    drawSprites(ctx, scene, assets);
+    drawSnow(ctx, scene, options.timeMs ?? 0);
   }
-
-  drawSprites(ctx, scene, assets);
-  drawSnow(ctx, scene, options.timeMs ?? 0);
-  drawDialogue(ctx, scene, assets, options.visibleCharacters ?? Number.POSITIVE_INFINITY);
+  if (options.layer !== "base") drawDialogue(ctx, scene, assets, options.visibleCharacters ?? Number.POSITIVE_INFINITY);
 }

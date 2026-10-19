@@ -5,3 +5,6 @@ coverage/
 .DS_Store
 .env*
 *.log
+
+playwright-report/
+test-results/

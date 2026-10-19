@@ -1,6 +1,7 @@
 import type { PaletteName } from "./palettes";
 
 export const STAGE = { width: 1280, height: 720 } as const;
+export const PLAYBACK_SCALE = 2;
 export const BG_FRAME = { x: 150, y: 91, width: 980, height: 406 } as const;
 export const EPISODE_STORAGE_KEY = "signal-archive-v11-episode";
 
@@ -113,6 +114,12 @@ export type StoryProject = {
   title: string;
   updatedAt: number;
   scenes: Scene[];
+  workspace?: {
+    draftScene: Scene;
+    episode: EpisodeState;
+    activeSceneId: string;
+    mode: Mode;
+  };
 };
 
 export type EpisodeState = {
@@ -287,6 +294,12 @@ export function normalizeProject(project: StoryProject): StoryProject {
     title: project?.title ?? defaults.title,
     updatedAt: project?.updatedAt ?? defaults.updatedAt,
     scenes,
+    workspace: project?.workspace ? {
+      draftScene: normalizeScene(project.workspace.draftScene),
+      episode: { ...DEFAULT_EPISODE, ...project.workspace.episode },
+      activeSceneId: project.workspace.activeSceneId,
+      mode: project.workspace.mode === "dialogue" ? "dialogue" : "episode",
+    } : undefined,
   };
 }
 

@@ -42,6 +42,6 @@ function makeEntry(relativePath) {
 }
 
 const files = await walk(root);
-const assets = files.map(makeEntry).filter(Boolean).sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+const assets = files.map(makeEntry).filter(Boolean).sort((a, b) => a.group.localeCompare(b.group, "zh-CN") || a.name.localeCompare(b.name, "zh-CN"));
 await writeFile(output, `${JSON.stringify({ version: 1, assets }, null, 2)}\n`, "utf8");
 console.log(`Generated ${assets.length} original asset entries.`);

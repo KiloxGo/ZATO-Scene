@@ -38,8 +38,8 @@ function requestResult<T>(request: IDBRequest<T>) {
 function transactionDone(transaction: IDBTransaction) {
   return new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
+    transaction.onerror = (event) => reject((event.target as IDBRequest)?.error ?? transaction.error ?? new Error("本地存储写入失败"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("本地存储写入已中止"));
   });
 }
 
@@ -63,59 +63,86 @@ function openDatabase() {
 
 export async function loadProject() {
   const database = await openDatabase();
-  const transaction = database.transaction(PROJECT_STORE, "readonly");
-  const result = await requestResult(transaction.objectStore(PROJECT_STORE).get("active-project"));
-  database.close();
-  return result as StoryProject | undefined;
+  try {
+    return await requestResult(database.transaction(PROJECT_STORE, "readonly").objectStore(PROJECT_STORE).get("active-project")) as StoryProject | undefined;
+  } finally { database.close(); }
 }
 
-export async function saveProject(project: StoryProject) {
-  const database = await openDatabase();
-  const transaction = database.transaction(PROJECT_STORE, "readwrite");
-  transaction.objectStore(PROJECT_STORE).put({ ...project, updatedAt: Date.now() });
-  await transactionDone(transaction);
-  database.close();
+// Writes are ordered, and imports commit the project and assets atomically.
+let writeQueue: Promise<unknown> = Promise.resolve();
+let useBinaryAssets = false;
+type AssetRecord = Omit<StoredAsset, "blob"> & { blob: Blob | ArrayBuffer };
+
+function enqueueWrite(operation: () => Promise<void>) {
+  const next = writeQueue.catch(() => undefined).then(operation);
+  writeQueue = next;
+  return next;
+}
+
+async function writeRecords(assets: StoredAsset[], project?: StoryProject) {
+  const commit = async (binary: boolean) => {
+    // Complete asynchronous conversion before opening the transaction (Safari
+    // can close an idle transaction while Blob.arrayBuffer() is pending).
+    const records: AssetRecord[] = await Promise.all(assets.map(async (asset) => ({
+      ...asset, blob: binary ? await asset.blob.arrayBuffer() : asset.blob,
+    })));
+    const database = await openDatabase();
+    try {
+      const transaction = database.transaction(project ? [PROJECT_STORE, ASSET_STORE] : [ASSET_STORE], "readwrite");
+      if (project) transaction.objectStore(PROJECT_STORE).put({ ...project, updatedAt: Date.now() });
+      records.forEach((record) => transaction.objectStore(ASSET_STORE).put(record));
+      await transactionDone(transaction);
+    } finally { database.close(); }
+  };
+  const binary = useBinaryAssets || Boolean(project && assets.length);
+  try { await commit(binary); }
+  catch (error) {
+    // Some WebKit storage contexts cannot prepare Blob data. ArrayBuffer is a
+    // lossless fallback; quota/permission errors still propagate to the editor.
+    if (!binary && assets.length && error instanceof DOMException && ["UnknownError", "DataCloneError"].includes(error.name)) {
+      useBinaryAssets = true;
+      await commit(true);
+    } else throw error;
+  }
+}
+
+export function saveProject(project: StoryProject) {
+  return saveProjectWithAssets(project, []);
+}
+
+export function saveProjectWithAssets(project: StoryProject, assets: StoredAsset[]) {
+  return enqueueWrite(() => writeRecords(assets, project));
 }
 
 export async function saveAsset(blob: Blob, kind: AssetKind, name: string, source?: StoredAsset["source"]) {
   const asset: StoredAsset = {
-    id: makeId("asset"),
-    kind,
-    name,
-    mimeType: blob.type || "image/png",
-    blob,
-    createdAt: Date.now(),
-    source,
+    id: makeId("asset"), kind, name, mimeType: blob.type || "image/png", blob, createdAt: Date.now(), source,
   };
-  const database = await openDatabase();
-  const transaction = database.transaction(ASSET_STORE, "readwrite");
-  transaction.objectStore(ASSET_STORE).put(asset);
-  await transactionDone(transaction);
-  database.close();
+  await saveStoredAssets([asset]);
   return asset;
 }
 
 export async function loadAssets() {
   const database = await openDatabase();
-  const transaction = database.transaction(ASSET_STORE, "readonly");
-  const result = await requestResult(transaction.objectStore(ASSET_STORE).getAll());
-  database.close();
-  return result as StoredAsset[];
+  try {
+    const records = await requestResult(database.transaction(ASSET_STORE, "readonly").objectStore(ASSET_STORE).getAll()) as AssetRecord[];
+    return records.map((record): StoredAsset => ({ ...record,
+      blob: record.blob instanceof Blob ? record.blob : new Blob([record.blob], { type: record.mimeType }),
+    }));
+  } finally { database.close(); }
 }
 
-export async function saveStoredAssets(assets: StoredAsset[]) {
-  const database = await openDatabase();
-  const transaction = database.transaction(ASSET_STORE, "readwrite");
-  const store = transaction.objectStore(ASSET_STORE);
-  assets.forEach((asset) => store.put(asset));
-  await transactionDone(transaction);
-  database.close();
+export function saveStoredAssets(assets: StoredAsset[]) {
+  return enqueueWrite(() => writeRecords(assets));
 }
 
-export async function deleteStoredAsset(id: string) {
-  const database = await openDatabase();
-  const transaction = database.transaction(ASSET_STORE, "readwrite");
-  transaction.objectStore(ASSET_STORE).delete(id);
-  await transactionDone(transaction);
-  database.close();
+export function deleteStoredAsset(id: string) {
+  return enqueueWrite(async () => {
+    const database = await openDatabase();
+    try {
+      const transaction = database.transaction(ASSET_STORE, "readwrite");
+      transaction.objectStore(ASSET_STORE).delete(id);
+      await transactionDone(transaction);
+    } finally { database.close(); }
+  });
 }

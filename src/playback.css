@@ -1,0 +1,40 @@
+.playback-stage {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+}
+
+.playback-stage > canvas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.playback-text {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  color: #f0f0ed;
+  font-family: SimSun, "Songti SC", serif;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.55;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  pointer-events: none;
+  -webkit-font-smoothing: auto;
+}
+
+.playback-text[hidden] {
+  display: none !important;
+}

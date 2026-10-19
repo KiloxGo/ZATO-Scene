@@ -1,5 +1,6 @@
-import { assetElementSize } from "./model";
-import type { AssetElement, ProcessingSettings } from "./model";
+import { drawCover } from "./playbackPainting.js";
+export { drawCover } from "./playbackPainting.js";
+import type { ProcessingSettings } from "./model";
 import { PALETTES } from "./palettes";
 
 function seeded(seed: number) {
@@ -21,34 +22,13 @@ function rgb(hex: string) {
   ];
 }
 
-function paletteSample(palette: readonly string[], value: number) {
+function paletteSample(palette: readonly number[][], value: number) {
   const position = Math.max(0, Math.min(0.9999, value)) * (palette.length - 1);
   const index = Math.floor(position);
   const mix = position - index;
-  const a = rgb(palette[index]);
-  const b = rgb(palette[Math.min(index + 1, palette.length - 1)]);
+  const a = palette[index];
+  const b = palette[Math.min(index + 1, palette.length - 1)];
   return a.map((channel, i) => Math.round(channel + (b[i] - channel) * mix));
-}
-
-export function drawCover(
-  ctx: CanvasRenderingContext2D,
-  image: AssetElement,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  settings: Pick<ProcessingSettings, "zoom" | "cropX" | "cropY">,
-) {
-  const source = assetElementSize(image);
-  const baseScale = Math.max(width / source.width, height / source.height);
-  const scale = baseScale * (settings.zoom / 100);
-  const drawWidth = source.width * scale;
-  const drawHeight = source.height * scale;
-  const overflowX = drawWidth - width;
-  const overflowY = drawHeight - height;
-  const drawX = x - overflowX * (settings.cropX / 100);
-  const drawY = y - overflowY * (settings.cropY / 100);
-  ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
 }
 
 export function processBackground(
@@ -72,7 +52,7 @@ export function processBackground(
     light[i] = data[p] * 0.2126 + data[p + 1] * 0.7152 + data[p + 2] * 0.0722;
   }
 
-  const palette = PALETTES[settings.palette].colors;
+  const palette = PALETTES[settings.palette].colors.map(rgb);
   const random = seeded(240228);
   const exposure = settings.exposure / 320;
   const contrast = 1 + settings.contrast / 55;
