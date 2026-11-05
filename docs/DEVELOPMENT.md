@@ -59,3 +59,7 @@ PLAYWRIGHT_CHROMIUM_CHANNEL=chrome npm run tutorial:capture
 `vite.config.ts` 的 `base: "/"` 与当前自定义域名的根路径一致。若改用 `https://<user>.github.io/<repo>/`，还需要一起调整 Vite 的 base 和代码中的绝对资源路径，包括字体、原作素材、教程图片与品牌图片；仅修改 base 不够。
 
 HTML 导出包含播放所需的画面和动态背景，可下载后独立打开；工程文件用于备份或换设备继续编辑。自动保存不在不同设备或浏览器之间同步。
+
+## 网站图标
+
+`public/favicon-32.png` 使用 2026-11-05 由维护者指定的角色头像裁剪图；`index.html` 显式声明 PNG 图标、ICO 回退和 Apple touch icon。`favicon.svg` 是嵌入同一张头像的自包含 SVG，图标不依赖外部图片服务。更新头像时应同步这些尺寸文件与图标链接的版本参数。
