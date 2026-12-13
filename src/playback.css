@@ -35,6 +35,9 @@
   -webkit-font-smoothing: auto;
 }
 
+.player-loading { animation: player-loading-appear 0s 250ms both; }
+@keyframes player-loading-appear { from { visibility: hidden; } to { visibility: visible; } }
+
 .playback-text[hidden] {
   display: none !important;
 }

@@ -1,44 +1,27 @@
-import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { cropOriginalBackgroundFrame } from "./assetPreparation";
 import { sceneAssetIds, useAssetLibrary } from "./assetLibrary";
+import { describeFigure } from "./catalog";
 import { editorSnapshot, useEditorHistory } from "./editorHistory";
-import { Slider, ToggleSection, Segmented } from "./components/EditorControls";
-import { AssetFileActions, AssetSources } from "./components/AssetShelf";
+import { AssetSources } from "./components/AssetShelf";
 import { InfoIcon, Tutorial } from "./components/Tutorial";
 import { Modal } from "./components/Modal";
 import { Preview } from "./components/Preview";
+import { ScriptEditor } from "./components/ScriptEditor";
+import { Stage } from "./components/Stage";
+import { Tray } from "./components/Tray";
+import type { Choice, Selection } from "./components/Tray";
+import { VideoExport } from "./components/VideoExport";
 import { BilibiliLink } from "./components/BilibiliLink";
-import { useCanvasPreview } from "./useCanvasPreview";
-import {
-  DEFAULT_EPISODE,
-  EPISODE_STORAGE_KEY,
-  STAGE,
-  PLAYBACK_SCALE,
-  cloneScene,
-  createEpisodeEntry,
-  createProject,
-  createScene,
-  createSpriteInstance,
-  normalizeProject,
-  normalizeScene,
-  setComponentEnabled,
-} from "./model";
-import type {
-  AssetKind,
-  Mode,
-  EpisodeState,
-  ProcessingSettings,
-  Scene,
-  SceneComponentKey,
-  SpriteInstance,
-  StoryProject,
-} from "./model";
+import { DEFAULT_EPISODE, EPISODE_STORAGE_KEY, STAGE, cloneScene, createBlankScene, createEpisodeEntry, createProject, createScene,
+  createSpriteInstance, isBlankScene, normalizeProject } from "./model";
+import type { AssetKind, DialogueLine, EpisodeState, Scene, SpriteInstance, StoryProject } from "./model";
 import { loadOriginalAssets } from "./originalAssets";
 import type { OriginalAsset } from "./originalAssets";
-import { PALETTES } from "./palettes";
-import type { PaletteName } from "./palettes";
 import { parseProjectBundle, referencedAssetIds, serializeProject } from "./projectBundle";
 import { renderEpisode, renderScene } from "./renderer";
+import { PORTRAIT_LOOK, continueScene, createLine, expandScenes, getLines, lineCount, resolveLine, setLines } from "./script";
 import { createStandaloneHtml } from "./standaloneExport";
 import { isOriginalCgAsset, loadAssets, loadProject, saveAsset, saveProject, saveProjectWithAssets } from "./storage";
 import type { StoredAsset } from "./storage";
@@ -46,15 +29,11 @@ import { StoryPlayer } from "./StoryPlayer";
 import { downloadBlob, downloadCanvas } from "./downloads";
 
 const LEGACY_STORAGE_KEY = "signal-archive-v10";
-const MODES: { id: Mode; label: string }[] = [
-  { id: "episode", label: "章节标题" },
-  { id: "dialogue", label: "场景编辑" },
-];
-
-function loadEpisodeState(): EpisodeState {
+/** The title older versions kept outside the work, if this browser has one. */
+function loadEpisodeState(): EpisodeState | undefined {
   try {
     const saved = window.localStorage.getItem(EPISODE_STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!saved) return DEFAULT_EPISODE;
+    if (!saved) return undefined;
     const parsed = JSON.parse(saved);
     return {
       episode: parsed.episode ?? DEFAULT_EPISODE.episode,
@@ -65,7 +44,7 @@ function loadEpisodeState(): EpisodeState {
       slices: parsed.slices ?? DEFAULT_EPISODE.slices,
     };
   } catch {
-    return DEFAULT_EPISODE;
+    return undefined;
   }
 }
 
@@ -125,10 +104,13 @@ function preserveOriginalCgTreatment(project: StoryProject, assets: StoredAsset[
   };
 }
 
+const safeName = (title: string) => (title || "未命名作品").replace(/[\\/:*?"<>|]/g, "-");
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
 export default function App() {
-  const { state: editor, setProject, setDraftScene, setEpisode, setActiveSceneId, setMode,
-    restore, edit, undo, redo, canUndo, canRedo, protectedAssetIds } = useEditorHistory(loadEpisodeState);
-  const { mode, episode, project, draftScene, activeSceneId } = editor;
+  const { state: editor, edit, editScenes, editScene, setActiveSceneId, restore, undo, redo, canUndo, canRedo, protectedAssetIds } = useEditorHistory();
+  const { project, activeSceneId } = editor;
+  const { scenes } = project;
   const snapshot = useMemo(() => editorSnapshot(editor), [editor]);
   const { records: assetRecords, images: assetImages, urls: assetUrls,
     registerAssets, ensureAssets, retryAssets, retainAssets, removeAsset, error: assetError } = useAssetLibrary();
@@ -137,40 +119,33 @@ export default function App() {
   const [saveStatus, setSaveStatus] = useState<"loading" | "saved" | "saving" | "error">("loading");
   const [savedSnapshot, setSavedSnapshot] = useState<StoryProject | null>(null);
   const [notice, setNotice] = useState("");
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
-  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [dialog, setDialog] = useState<"help" | "preview" | "export" | "library" | "places" | "video" | null>(null);
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [panel, setPanel] = useState("content");
-  const activePanel = mode === "episode" && panel === "assets" ? "content" : panel;
   const [assetRevision, setAssetRevision] = useState(0);
   const [saveRevision, setSaveRevision] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState<{ startId?: string } | null>(null);
+  const [lineCursor, setLineCursor] = useState({ sceneId: "", index: 0 });
+  // What is selected belongs to one scene; moving to another scene lets go of it.
+  const [selected, setSelected] = useState<{ sceneId: string; key: string } | null>(null);
   const [fontReady, setFontReady] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const backgroundInputRef = useRef<HTMLInputElement>(null);
   const spriteInputRef = useRef<HTMLInputElement>(null);
   const portraitInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
-  const [draggedSceneId, setDraggedSceneId] = useState<string | null>(null);
-  const [activeSpriteId, setActiveSpriteId] = useState("");
+  const [uploadFromLine, setUploadFromLine] = useState(false);
+  const scenesRef = useRef(scenes);
+  useEffect(() => { scenesRef.current = scenes; }, [scenes]);
 
-  const activeScene = useMemo(
-    () => project.scenes.find((scene) => scene.id === activeSceneId) ?? draftScene,
-    [activeSceneId, draftScene, project.scenes],
-  );
-  const activeEntryIsStored = project.scenes.some((scene) => scene.id === activeSceneId);
-  const activeSprite = activeScene.sprites.items.find((sprite) => sprite.id === activeSpriteId)
-    ?? activeScene.sprites.items[0];
-  const activeBackgroundAsset = activeScene.background.assetId
-    ? assetRecords.find((asset) => asset.id === activeScene.background.assetId)
-    : undefined;
-  const activeBackgroundIsOriginalCg = isOriginalCgAsset(activeBackgroundAsset);
-  const activeBackgroundIsDynamic = activeBackgroundAsset?.mimeType === "image/gif"
-    || activeBackgroundAsset?.mimeType.startsWith("video/")
-    || false;
+  const activeIndex = Math.max(0, scenes.findIndex((scene) => scene.id === activeSceneId));
+  const activeScene = scenes[activeIndex];
+  const mode = activeScene.entryType === "episode" ? "episode" : "dialogue";
+  const episode = activeScene.episode ?? DEFAULT_EPISODE;
+  const activeLine = lineCursor.sceneId === activeScene.id ? Math.min(lineCursor.index, lineCount(activeScene) - 1) : 0;
+  // What the stage shows: the active scene at the line being written.
+  const shownScene = useMemo(() => resolveLine(activeScene, activeLine), [activeScene, activeLine]);
+  const blank = useMemo(() => scenes.length === 1 && isBlankScene(scenes[0]), [scenes]);
+  const selection: Selection = selected?.sceneId === activeScene.id ? selected.key : null;
 
   useEffect(() => {
     Promise.allSettled([
@@ -189,10 +164,14 @@ export default function App() {
       try {
         const [storedProject, storedAssets] = await Promise.all([loadProject(), loadAssets()]);
         if (storedProject && !Array.isArray(storedProject.scenes)) throw new Error("本地作品结构损坏");
-        const nextProject = preserveOriginalCgTreatment(normalizeProject(storedProject ?? migrateLegacyProject()), storedAssets);
+        const source = storedProject ?? migrateLegacyProject();
+        const nextProject = preserveOriginalCgTreatment(normalizeProject(source.workspace ? source
+          : { ...source, workspace: { activeSceneId: "", episode: loadEpisodeState() } }), storedAssets);
         if (cancelled) return;
         registerAssets(storedAssets.filter((asset) => ["background", "sprite", "portrait"].includes(asset.kind)));
         restore(nextProject);
+        const [first] = nextProject.scenes;
+        if (nextProject.scenes.length === 1 && isBlankScene(first)) setSelected({ sceneId: first.id, key: "background" });
         setStorageReady(true);
         setSaveStatus("saved");
       } catch (error) {
@@ -222,8 +201,6 @@ export default function App() {
             : "自动保存失败，当前修改仍在编辑器中。可以重试保存，或先导出工程备份。");
         }
       });
-      try { window.localStorage.setItem(EPISODE_STORAGE_KEY, JSON.stringify(episode)); }
-      catch { /* IndexedDB contains the complete workspace, including the title card. */ }
     };
     const timer = window.setTimeout(persist, 350);
     const flush = () => { window.clearTimeout(timer); persist(); };
@@ -236,13 +213,13 @@ export default function App() {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [snapshot, episode, storageReady, importing, saveRevision]);
+  }, [snapshot, storageReady, importing, saveRevision]);
 
   useEffect(() => {
     if (!storageReady || mode !== "dialogue" || playing) return;
-    const ids = sceneAssetIds(activeScene);
+    const ids = sceneAssetIds(shownScene);
     void ensureAssets(ids).then(() => retainAssets(ids)).catch(() => undefined);
-  }, [activeScene, assetRevision, ensureAssets, mode, storageReady, playing, retainAssets]);
+  }, [shownScene, assetRevision, ensureAssets, mode, storageReady, playing, retainAssets]);
 
   useEffect(() => {
     if (playing) return;
@@ -257,10 +234,19 @@ export default function App() {
     return () => { document.removeEventListener("visibilitychange", syncPlayback); };
   }, [activeScene.background.assetId, activeScene.background.enabled, assetImages, mode, playing]);
 
+  const select = useCallback((key: Selection) => {
+    // On a phone the keyboard covers the settings; choosing something puts it away.
+    if (key && key !== "dialogue" && isTouch() && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    setSelected(key ? { sceneId: activeSceneId, key } : null);
+  }, [activeSceneId]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (playing || document.querySelector("dialog[open]") || (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable=true]"))) return;
+      if (playing || event.isComposing || document.querySelector("dialog[open]")) return;
+      if (event.key === "Escape") { setSelected(null); return; }
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z") return;
+      // The script has one history; the browser's own only knows a single field.
+      if (event.target instanceof Element && event.target.closest("input, textarea, select") && !event.target.closest(".script-editor")) return;
       event.preventDefault();
       if (event.shiftKey) redo(); else undo();
     };
@@ -268,139 +254,126 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [playing, undo, redo]);
 
-  useCanvasPreview(canvasRef, activeScene, mode, episode, assetImages, fontReady, !playing && !previewOpen);
+  const activate = useCallback((sceneId: string, index: number) => {
+    setActiveSceneId(sceneId);
+    setLineCursor({ sceneId, index });
+  }, [setActiveSceneId]);
+  const pick = useCallback((key: string, sceneId: string, index: number) => {
+    activate(sceneId, index);
+    setSelected({ sceneId, key });
+  }, [activate]);
+  const editLines = useCallback((sceneId: string, update: (lines: DialogueLine[]) => DialogueLine[], discrete = false) => {
+    editScene(sceneId, (scene) => setLines(scene, update(getLines(scene))), discrete);
+  }, [editScene]);
+  const updateScene = (update: (scene: Scene) => Scene, discrete = false) => editScene(activeScene.id, update, discrete);
 
-  const updateEpisode = useCallback(<K extends keyof EpisodeState>(key: K, value: EpisodeState[K]) => {
+  const focusText = (sceneId: string, index: number) => {
+    const entry = document.querySelector(`[data-scene="${sceneId}"]`);
+    entry?.querySelector<HTMLElement>(`[data-line="${index}"] textarea, .chapter-title`)?.focus();
+  };
+  /** Put a new entry after another one, or at the very beginning, and go there. */
+  const insertEntry = useCallback((entry: Scene, afterId: string | null) => {
     edit((current) => {
-      const next = { ...current.episode, [key]: value };
-      return { ...current, episode: next, project: { ...current.project,
-        scenes: current.project.scenes.map((entry) => entry.id === current.activeSceneId && entry.entryType === "episode"
-          ? { ...entry, episode: next, label: `[EP ${next.episode || "?"}] ${next.title || "未命名章节"}` } : entry),
-      } };
-    });
+      const next = [...current.project.scenes];
+      next.splice(next.findIndex((scene) => scene.id === afterId) + 1, 0, entry);
+      return { project: { ...current.project, scenes: next }, activeSceneId: entry.id };
+    }, true);
+    setLineCursor({ sceneId: entry.id, index: 0 });
+    if (!isTouch()) requestAnimationFrame(() => focusText(entry.id, 0));
   }, [edit]);
+  const addScene = useCallback((afterId: string) => {
+    const before = scenesRef.current.slice(0, scenesRef.current.findIndex((scene) => scene.id === afterId) + 1);
+    const previous = before.filter((scene) => scene.entryType === "scene").at(-1);
+    const number = scenesRef.current.length + 1;
+    const scene = previous ? continueScene(previous, number) : createBlankScene(number);
+    insertEntry(scene, afterId);
+    setSelected({ sceneId: scene.id, key: "background" });
+  }, [insertEntry]);
+  const addChapter = useCallback((afterId: string | null) => {
+    const count = scenesRef.current.filter((scene) => scene.entryType === "episode").length;
+    insertEntry(createEpisodeEntry({ ...DEFAULT_EPISODE, episode: String(count + 1), title: "" }), afterId);
+  }, [insertEntry]);
 
-  const updateScene = useCallback((updater: (scene: Scene) => Scene) => {
-    if (!activeEntryIsStored) {
-      setDraftScene((current) => updater(normalizeScene(current, 1)));
-      return;
-    }
-    setProject((current) => ({
-      ...current,
-      scenes: current.scenes.map((scene, index) => scene.id === activeSceneId ? updater(normalizeScene(scene, index + 1)) : scene),
-    }));
-  }, [activeEntryIsStored, activeSceneId, setDraftScene, setProject]);
+  const duplicateEntry = () => {
+    const copy = cloneScene(activeScene, scenes.length + 1);
+    insertEntry(activeScene.entryType === "episode" ? { ...copy, label: activeScene.label } : copy, activeScene.id);
+  };
+  const deleteEntry = () => edit((current) => {
+    const index = current.project.scenes.findIndex((scene) => scene.id === current.activeSceneId);
+    const rest = current.project.scenes.filter((scene) => scene.id !== current.activeSceneId);
+    if (rest.length === 0) rest.push(createBlankScene());
+    return { project: { ...current.project, scenes: rest }, activeSceneId: rest[Math.min(index, rest.length - 1)].id };
+  }, true);
+  const moveScene = useCallback((sceneId: string, targetId: string) => editScenes((current) => {
+    const source = current.findIndex((scene) => scene.id === sceneId);
+    const target = current.findIndex((scene) => scene.id === targetId);
+    if (source < 0 || target < 0) return current;
+    const next = [...current];
+    next.splice(target, 0, ...next.splice(source, 1));
+    return next;
+  }, true), [editScenes]);
 
-  const patchSceneComponent = useCallback(<K extends keyof Scene>(key: K, patch: Partial<Scene[K]>) => {
+  const addPerson = async (choice: OriginalAsset | string, fromLine: boolean) => {
+    const assetId = await importChoice(choice);
+    if (!assetId) return;
+    const taken = new Set(activeScene.sprites.items.map((sprite) => sprite.position));
+    const late = fromLine && activeLine > 0;
+    // Two people face each other: one who was alone in the middle makes room.
+    const [alone, ...others] = activeScene.sprites.items;
+    const makeRoom = !late && alone && others.length === 0 && alone.position === "center" && alone.offsetX === 0;
+    const position = alone && others.length === 0 && alone.position !== "right" ? "right" : (["center", "left", "right"] as const).find((name) => !taken.has(name)) ?? "center";
+    const sprite: SpriteInstance = { ...createSpriteInstance(activeScene.sprites.items.length + 1, position), ...(late ? {} : { assetId }),
+      ...(typeof choice === "object" ? { label: describeFigure(choice.group).person } : {}) };
     updateScene((scene) => ({
       ...scene,
-      [key]: { ...(scene[key] as object), ...patch },
-    }));
-  }, [updateScene]);
-
-  const toggleSceneComponent = useCallback((component: SceneComponentKey, enabled: boolean) => {
-    updateScene((scene) => setComponentEnabled(scene, component, enabled));
-  }, [updateScene]);
-
-  const patchSprite = useCallback((spriteId: string, patch: Partial<SpriteInstance>) => {
+      sprites: { enabled: true, items: [...(scene.sprites.enabled ? scene.sprites.items.map((item) => makeRoom ? { ...item, position: "left" as const } : item) : scene.sprites.items.map((item) => ({ ...item, visible: false }))), sprite] },
+      lines: late ? scene.lines.map((line, index) => index === activeLine - 1 ? { ...line, looks: { ...line.looks, [sprite.id]: assetId } } : line) : scene.lines,
+    }), true);
+    setSelected({ sceneId: activeScene.id, key: sprite.id });
+  };
+  const removePerson = (spriteId: string) => {
     updateScene((scene) => ({
       ...scene,
-      sprites: {
-        ...scene.sprites,
-        items: scene.sprites.items.map((sprite) => sprite.id === spriteId ? { ...sprite, ...patch } : sprite),
-      },
-    }));
-  }, [updateScene]);
-
-  const addSprite = useCallback((assetId?: string) => {
-    const index = activeScene.sprites.items.length;
-    const positions: SpriteInstance["position"][] = ["center", "left", "right"];
-    const sprite = {
-      ...createSpriteInstance(index + 1, positions[index % positions.length]),
-      assetId,
-    };
-    setActiveSpriteId(sprite.id);
-    updateScene((scene) => ({
-      ...scene,
-      sprites: {
-        enabled: true,
-        items: [...scene.sprites.items, sprite],
-      },
-    }));
-  }, [activeScene.sprites.items.length, updateScene]);
-
-  const assignSpriteAsset = useCallback((assetId: string) => {
-    if (!activeSprite) {
-      addSprite(assetId);
-      return;
-    }
-    updateScene((scene) => ({ ...scene, sprites: {
-      enabled: true,
-      items: scene.sprites.items.map((sprite) => sprite.id === activeSprite.id ? { ...sprite, assetId, visible: true } : sprite),
-    } }));
-  }, [activeSprite, addSprite, updateScene]);
-
-  const moveSprite = useCallback((spriteId: string, direction: -1 | 1) => {
+      sprites: { ...scene.sprites, items: scene.sprites.items.filter((sprite) => sprite.id !== spriteId) },
+      lines: scene.lines.map((line) => ({ ...line, looks: Object.fromEntries(Object.entries(line.looks).filter(([key]) => key !== spriteId)) })),
+    }), true);
+    setSelected(null);
+  };
+  /** A new look holds from the line being written until a later line changes it. */
+  const chooseLook = async (key: string, choice: Choice) => {
+    const value = choice === null || choice === undefined ? choice : await importChoice(choice);
+    if (choice && !value) return;
     updateScene((scene) => {
-      const index = scene.sprites.items.findIndex((sprite) => sprite.id === spriteId);
-      const target = index + direction;
-      if (index < 0 || target < 0 || target >= scene.sprites.items.length) return scene;
-      const items = [...scene.sprites.items];
-      [items[index], items[target]] = [items[target], items[index]];
-      return { ...scene, sprites: { ...scene.sprites, items } };
-    });
-  }, [updateScene]);
+      const lines = getLines(scene).map((line, index) => {
+        if (index !== activeLine) return line;
+        const looks = { ...line.looks };
+        if (value === undefined) delete looks[key]; else looks[key] = value;
+        return { ...line, looks };
+      });
+      const portrait = key === PORTRAIT_LOOK && value && !scene.portrait.enabled ? { ...scene.portrait, enabled: true, assetId: value } : scene.portrait;
+      return setLines({ ...scene, portrait }, lines);
+    }, true);
+  };
+  const chooseBackground = async (choice: OriginalAsset | string) => {
+    const assetId = await importChoice(choice);
+    if (assetId) updateScene((scene) => ({ ...scene, background: { ...scene.background, assetId, enabled: true,
+      processing: { ...scene.background.processing, treatment: "original" } } }), true);
+  };
 
-  const removeSprite = useCallback((spriteId: string) => {
-    const index = activeScene.sprites.items.findIndex((sprite) => sprite.id === spriteId);
-    const remaining = activeScene.sprites.items.filter((sprite) => sprite.id !== spriteId);
-    if (activeSpriteId === spriteId) {
-      setActiveSpriteId(remaining[Math.min(index, remaining.length - 1)]?.id ?? "");
-    }
-    updateScene((scene) => {
-      const items = scene.sprites.items.filter((sprite) => sprite.id !== spriteId);
-      return {
-        ...scene,
-        sprites: { ...scene.sprites, enabled: items.length > 0 && scene.sprites.enabled, items },
-      };
-    });
-  }, [activeScene.sprites.items, activeSpriteId, updateScene]);
-
-  const patchProcessing = useCallback((patch: Partial<ProcessingSettings>) => {
-    updateScene((scene) => ({
-      ...scene,
-      background: {
-        ...scene.background,
-        processing: { ...scene.background.processing, ...patch },
-      },
-    }));
-  }, [updateScene]);
-
-  const applyPalette = useCallback((palette: PaletteName) => {
-    patchProcessing({ palette, treatment: "processed", ...PALETTES[palette].tuning });
-  }, [patchProcessing]);
-
-  const selectBackgroundAsset = useCallback((assetId: string) => {
-    updateScene((scene) => ({
-      ...scene,
-      background: {
-        ...scene.background,
-        assetId,
-        enabled: true,
-        processing: { ...scene.background.processing, treatment: "original" },
-      },
-    }));
-  }, [updateScene]);
-
-  const attachAsset = async (blob: Blob, kind: AssetKind, name: string, source?: StoredAsset["source"]) => {
+  const storeAsset = async (blob: Blob, kind: AssetKind, name: string, source?: StoredAsset["source"]) => {
     const existing = source ? assetRecords.find((asset) => asset.source?.assetId === source.assetId && asset.kind === kind) : undefined;
     const stored = existing ?? await saveAsset(blob, kind, name, source);
     if (!existing) registerAssets([stored]);
     await ensureAssets([stored.id]);
-    if (kind === "background") selectBackgroundAsset(stored.id);
-    if (kind === "sprite") assignSpriteAsset(stored.id);
-    if (kind === "portrait") patchSceneComponent("portrait", { assetId: stored.id, enabled: true });
     return stored;
+  };
+
+  const attachAsset = async (blob: Blob, kind: AssetKind, name: string) => {
+    const { id } = await storeAsset(blob, kind, name);
+    if (kind === "background") await chooseBackground(id);
+    else if (kind === "portrait") await chooseLook(PORTRAIT_LOOK, id);
+    else if (activeScene.sprites.items.some((sprite) => sprite.id === selection)) await chooseLook(selection!, id);
+    else await addPerson(id, uploadFromLine);
   };
 
   const chooseAsset = (kind: AssetKind) => (event: ChangeEvent<HTMLInputElement>) => {
@@ -428,24 +401,29 @@ export default function App() {
     }
   };
 
-  const importOriginalAsset = async (asset: OriginalAsset) => {
-    try {
-      const existing = assetRecords.find((record) => record.source?.assetId === asset.id && record.kind === asset.kind);
-      if (existing) { await attachAsset(existing.blob, asset.kind, existing.name, existing.source); return; }
-      const response = await fetch(asset.url);
-      if (!response.ok) throw new Error("素材文件不存在");
-      const source = await response.blob();
-      const blob = asset.kind === "background" && asset.group === "背景"
-        ? await cropOriginalBackgroundFrame(source)
-        : source;
-      await attachAsset(blob, asset.kind, `[原作] ${asset.group} - ${asset.name}`, {
-        type: "original",
-        group: asset.group,
-        assetId: asset.id,
-      });
-    } catch (error) {
+  const storeOriginalAsset = async (asset: OriginalAsset) => {
+    const existing = assetRecords.find((record) => record.source?.assetId === asset.id && record.kind === asset.kind);
+    if (existing) return storeAsset(existing.blob, asset.kind, existing.name, existing.source);
+    const response = await fetch(asset.url);
+    if (!response.ok) throw new Error("素材文件不存在");
+    const source = await response.blob();
+    const blob = asset.kind === "background" && asset.group === "背景"
+      ? await cropOriginalBackgroundFrame(source)
+      : source;
+    return storeAsset(blob, asset.kind, `[原作] ${asset.group} - ${asset.name}`, {
+      type: "original",
+      group: asset.group,
+      assetId: asset.id,
+    });
+  };
+
+  /** Turns a choice from the catalogue or this browser into a stored asset id. */
+  const importChoice = async (choice: OriginalAsset | string) => {
+    try { return typeof choice === "string" ? (await ensureAssets([choice]), choice) : (await storeOriginalAsset(choice)).id; }
+    catch (error) {
       console.error(error);
-      window.alert(`无法导入原作素材：${asset.name}`);
+      setNotice("素材载入失败，请检查网络后重试。");
+      return undefined;
     }
   };
 
@@ -454,8 +432,7 @@ export default function App() {
       setExporting(true);
       const source = await serializeProject(snapshot, assetRecords);
       const blob = new Blob([source], { type: "application/json" });
-      const safeTitle = (project.title || "未命名作品").replace(/[\\/:*?"<>|]/g, "-");
-      downloadBlob(blob, `${safeTitle}.zato.json`);
+      downloadBlob(blob, `${safeName(project.title)}.zato.json`);
     } catch (error) {
       console.error(error); setNotice(error instanceof Error ? error.message : "工程导出失败，请重试。");
     } finally { setExporting(false); }
@@ -482,126 +459,15 @@ export default function App() {
     } finally { setImporting(false); }
   };
 
-  const addScene = () => {
-    const scene = activeEntryIsStored ? createScene(project.scenes.length + 1) : normalizeScene(draftScene, project.scenes.length + 1);
-    setProject((current) => {
-      const scenes = [...current.scenes];
-      const activeIndex = scenes.findIndex((entry) => entry.id === activeSceneId);
-      scenes.splice(activeIndex < 0 ? scenes.length : activeIndex + 1, 0, scene);
-      return { ...current, scenes };
-    });
-    setActiveSceneId(scene.id);
-    setMode("dialogue");
-  };
-
-  const addEpisodeEntry = () => {
-    const entry = createEpisodeEntry(episode, project.scenes.length + 1);
-    setProject((current) => {
-      const scenes = [...current.scenes];
-      const activeIndex = scenes.findIndex((item) => item.id === activeSceneId);
-      scenes.splice(activeIndex < 0 ? scenes.length : activeIndex + 1, 0, entry);
-      return { ...current, scenes };
-    });
-    setActiveSceneId(entry.id);
-    setMode("episode");
-  };
-
-  const selectEntry = (entry: Scene) => {
-    setActiveSceneId(entry.id);
-    if (entry.entryType === "episode") {
-      setEpisode({ ...DEFAULT_EPISODE, ...entry.episode });
-      setMode("episode");
-    } else {
-      setMode("dialogue");
-    }
-  };
-
-  const changeSettingsPanel = (nextPanel: string) => {
-    setPanel(nextPanel);
-    requestAnimationFrame(() => {
-      const target = document.querySelector(nextPanel === "sequence" ? ".scene-timeline" : ".settings-pane");
-      if (target instanceof HTMLElement && nextPanel !== "sequence") target.scrollTop = 0;
-      if (window.matchMedia("(max-width: 759px)").matches) target?.scrollIntoView({ block: "start" });
-    });
-  };
-
-  const switchWorkspaceMode = (nextMode: Mode) => {
-    if (nextMode === "episode" && panel === "assets") setPanel("content");
-    if (nextMode === "dialogue" && activeScene.entryType === "episode") {
-      const dialogueEntry = project.scenes.find((entry) => entry.entryType === "scene");
-      if (dialogueEntry) setActiveSceneId(dialogueEntry.id);
-      else {
-        setActiveSceneId(draftScene.id);
-      }
-    }
-    if (nextMode === "episode" && activeScene.entryType === "episode") {
-      setEpisode({ ...DEFAULT_EPISODE, ...activeScene.episode });
-    }
-    setMode(nextMode);
-  };
-
-  const duplicateActiveScene = () => {
-    if (!activeEntryIsStored) return;
-    const scene = cloneScene(activeScene, project.scenes.length + 1);
-    const activeIndex = project.scenes.findIndex((item) => item.id === activeScene.id);
-    setProject((current) => {
-      const scenes = [...current.scenes];
-      scenes.splice(activeIndex + 1, 0, scene);
-      return { ...current, scenes };
-    });
-    setActiveSceneId(scene.id);
-    if (scene.entryType === "episode") setEpisode({ ...DEFAULT_EPISODE, ...scene.episode });
-    setMode(scene.entryType === "episode" ? "episode" : "dialogue");
-  };
-
-  const deleteActiveScene = () => {
-    if (!activeEntryIsStored) return;
-    edit((current) => {
-      const index = current.project.scenes.findIndex((scene) => scene.id === current.activeSceneId);
-      const scenes = current.project.scenes.filter((scene) => scene.id !== current.activeSceneId);
-      const next = scenes[Math.min(index, scenes.length - 1)];
-      const draft = scenes.length === 0 ? createScene(1) : current.draftScene;
-      return { ...current, project: { ...current.project, scenes }, draftScene: draft,
-        activeSceneId: next?.id ?? draft.id, mode: next?.entryType === "episode" ? "episode" : "dialogue",
-        episode: next?.episode ?? current.episode };
-    });
-  };
-
-  const moveScene = (direction: -1 | 1) => {
-    const index = project.scenes.findIndex((scene) => scene.id === activeSceneId);
-    const target = index + direction;
-    if (target < 0 || target >= project.scenes.length) return;
-    setProject((current) => {
-      const scenes = [...current.scenes];
-      [scenes[index], scenes[target]] = [scenes[target], scenes[index]];
-      return { ...current, scenes };
-    });
-  };
-
-  const dropSceneBefore = (targetSceneId: string) => {
-    if (!draggedSceneId || draggedSceneId === targetSceneId) return;
-    setProject((current) => {
-      const sourceIndex = current.scenes.findIndex((scene) => scene.id === draggedSceneId);
-      const targetIndex = current.scenes.findIndex((scene) => scene.id === targetSceneId);
-      if (sourceIndex < 0 || targetIndex < 0) return current;
-      const scenes = [...current.scenes];
-      const [moved] = scenes.splice(sourceIndex, 1);
-      const insertionIndex = sourceIndex < targetIndex ? targetIndex - 1 : targetIndex;
-      scenes.splice(insertionIndex, 0, moved);
-      return { ...current, scenes };
-    });
-    setDraggedSceneId(null);
-  };
-
   const exportCurrent = async () => {
     setExporting(true);
     try {
-      const assets = mode === "dialogue" ? await ensureAssets(sceneAssetIds(activeScene)) : assetImages;
+      const assets = mode === "dialogue" ? await ensureAssets(sceneAssetIds(shownScene)) : assetImages;
       await document.fonts.ready;
       const canvas = document.createElement("canvas");
       canvas.width = STAGE.width; canvas.height = STAGE.height;
       if (mode === "episode") renderEpisode(canvas, episode);
-      else renderScene(canvas, activeScene, assets, { timeMs: performance.now() });
+      else renderScene(canvas, shownScene, assets, { timeMs: performance.now() });
       await downloadCanvas(canvas, `${mode}-${Date.now()}.png`);
     } finally { setExporting(false); }
   };
@@ -619,65 +485,65 @@ export default function App() {
   };
 
   const exportStandalone = async () => {
-    if (project.scenes.length === 0) {
-      window.alert("场景序列为空，请先添加场景或章节标题。");
-      return;
-    }
     try {
       setExporting(true);
-      const assets = await ensureAssets(project.scenes.flatMap(sceneAssetIds));
+      const assets = await ensureAssets(expandScenes(project.scenes).flatMap(sceneAssetIds));
       await document.fonts.ready;
       const html = await createStandaloneHtml(project, assets, assetRecords);
       const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const safeTitle = (project.title || "未命名作品").replace(/[\\/:*?"<>|]/g, "-");
-      downloadBlob(blob, `${safeTitle}.html`);
+      downloadBlob(blob, `${safeName(project.title)}.html`);
     } catch (error) {
       console.error(error); setNotice("HTML 导出失败，请检查作品素材后重试。");
     } finally { setExporting(false); }
   };
 
-  const activeMode = MODES.find((item) => item.id === mode)!;
   const backgroundMissing = mode === "dialogue" && activeScene.background.enabled && !activeScene.background.assetId;
   const saveLabel = saveStatus === "error" ? "保存失败" : !storageReady ? "正在读取" : saveStatus === "saving" ? "保存中" : snapshot !== savedSnapshot ? "待保存" : "已自动保存";
-  const startPlayback = async () => {
-    try { await ensureAssets(sceneAssetIds(project.scenes[0])); setPlaying(true); }
+  const startPlayback = async (from?: Scene) => {
+    try { await ensureAssets(sceneAssetIds(from ?? expandScenes(scenes)[0])); setPlaying({ startId: from?.id }); }
     catch (error) { setNotice(error instanceof Error ? error.message : "无法播放，请检查素材。"); }
   };
   const addExample = async () => {
     if (!storageReady) { setNotice("请先恢复本地存储，再添加示例。"); return; }
     try {
-      const original = originalAssets.find((asset) => asset.id === "original:bgs/street.png") ?? originalAssets.find((asset) => asset.group === "背景");
-      const example = createScene(project.scenes.length + 2);
-      example.label = "示例 · 街道上的对话";
-      example.nameplate = { enabled: true, text: "阿莎雅" };
-      example.dialogue.text = "这里是你的故事起点。试着修改这句话，再添加下一幕。";
-      if (original) {
-        const existing = assetRecords.find((asset) => asset.source?.assetId === original.id);
-        const response = existing ? undefined : await fetch(original.url);
-        if (response && !response.ok) throw new Error("示例背景载入失败");
-        const stored = existing ?? await saveAsset(await cropOriginalBackgroundFrame(await response!.blob()), "background", `[原作] 背景 - ${original.name}`, { type: "original", group: "背景", assetId: original.id });
-        if (!existing) registerAssets([stored]);
-        example.background.assetId = stored.id;
-      }
+      const find = async (id: string) => {
+        const asset = originalAssets.find((item) => item.id === id);
+        return asset && (await storeOriginalAsset(asset)).id;
+      };
+      const [street, calm, angry] = await Promise.all(["original:bgs/street.png", "original:sprites/marina/uniform/muneutral.png", "original:sprites/marina/uniform/muangry.png"].map(find));
+      const base = createScene(scenes.length + 2);
+      const marina = { ...createSpriteInstance(1, "left"), label: "玛丽娜", assetId: calm };
+      base.label = "示例 · 街道上的对话";
+      base.background.assetId = street;
+      base.sprites = { enabled: true, items: [marina] };
+      const example = setLines(base, [
+        { ...getLines(base)[0], text: "这里是你的故事起点。雪落得很慢。" },
+        createLine({ speaker: "玛丽娜", text: "你又在发呆。" }),
+        createLine({ speaker: "玛丽娜", text: "我说，你到底有没有在听？", pause: 1, looks: angry ? { [marina.id]: angry } : {} }),
+      ]);
       const title = createEpisodeEntry({ ...DEFAULT_EPISODE, episode: "1", title: "YOUR STORY" });
-      setProject((current) => ({ ...current, scenes: [...current.scenes, title, example] }));
-      setActiveSceneId(example.id); setMode("dialogue"); setPanel("content");
+      edit((current) => ({ project: { ...current.project, scenes: [...(blank ? [] : current.project.scenes), title, example] }, activeSceneId: example.id }), true);
+      setLineCursor({ sceneId: example.id, index: 0 });
     } catch (error) { setNotice(error instanceof Error ? error.message : "示例载入失败"); }
   };
   const referenced = referencedAssetIds(snapshot);
 
 
+  const locked = !storageReady || importing || exporting;
+  const numberOf = scenes.slice(0, activeIndex + 1).filter((scene) => scene.entryType === "scene").length;
   return (
-    <main className="game-shell notranslate" translate="no" data-active-panel={activePanel}>
+    <main className="game-shell notranslate" translate="no">
       <header className="editor-toolbar">
         <div className="editor-identity"><span>Z.A.T.O.</span><small>SCENE STUDIO</small></div>
+        <input className="work-title" aria-label="作品标题" title="作品标题" value={project.title} disabled={locked}
+          onChange={(event) => { const title = event.target.value; edit((current) => ({ ...current, project: { ...current.project, title } })); }} />
         <div className={`save-indicator status-${saveStatus}`} role="status"><i aria-hidden="true" />{saveLabel}</div>
         <div className="toolbar-actions">
           <button onClick={undo} disabled={!canUndo || !storageReady} title="撤销 (⌘ / Ctrl + Z)" aria-label="撤销">↶</button>
           <button onClick={redo} disabled={!canRedo || !storageReady} title="重做 (Shift + ⌘ / Ctrl + Z)" aria-label="重做">↷</button>
-          <span className="toolbar-divider" />
-          <button className="help-button" aria-label="使用教程" onClick={(event) => { event.currentTarget.focus(); setHelpOpen(true); }}><InfoIcon /><span>使用教程</span></button>
-          <button className="export-trigger" disabled={exporting || importing} onClick={() => setExportOpen(true)}>{exporting ? "导出中…" : "导出"}<span aria-hidden="true">↗</span></button>
+          <button className="help-button" aria-label="使用教程" title="使用教程" onClick={(event) => { event.currentTarget.focus(); setDialog("help"); }}><InfoIcon /></button>
+          <button className="play-work" disabled={locked} aria-label="播放作品" onClick={() => startPlayback()}><span>播放作品</span><b aria-hidden="true">▶</b></button>
+          <button className="export-trigger" disabled={exporting || importing} onClick={() => setDialog("export")}>{exporting ? "导出中…" : "导出"}</button>
         </div>
       </header>
       {(notice || assetError) && <div className="editor-notice" role="alert"><p>{notice || assetError}</p>
@@ -686,279 +552,77 @@ export default function App() {
         {assetError && <button onClick={() => { retryAssets(); setAssetRevision((current) => current + 1); }}>重试素材</button>}
         {notice && <button onClick={() => setNotice("")} aria-label="关闭提示">×</button>}
       </div>}
-      <fieldset className="editor-workspace" disabled={!storageReady || importing || exporting}>
-      <section className="game-layout">
-        <aside className="mode-menu" aria-label="工作区">
-          <nav className="workspace-modes">
-            {MODES.map((item) => (
-              <div className="workspace-mode-row" key={item.id}>
-                <button className={mode === item.id ? "selected" : ""} onClick={() => switchWorkspaceMode(item.id)}>
-                  <strong>{item.label}</strong>
-                </button>
-                {item.id === "episode" && <button className="mode-add" onClick={addEpisodeEntry} aria-label="将章节标题添加到作品" title="将章节标题加入序列">＋</button>}
-              </div>
-            ))}
-          </nav>
-        </aside>
-
-        <section className="preview-area">
-          <header className="preview-heading"><span>{activeMode.label}<small>{mode === "dialogue" && !activeEntryIsStored ? "草稿 · 未加入序列" : activeEntryIsStored ? "序列中的场景" : "1280 × 720"}</small></span>
-            <button onClick={() => setPreviewOpen(true)}>放大预览 <span aria-hidden="true">⤢</span></button></header>
-          <div className={`canvas-frame mode-${mode}`}>
-            <canvas ref={canvasRef} width={STAGE.width * PLAYBACK_SCALE} height={STAGE.height * PLAYBACK_SCALE} aria-label={`${activeMode.label}预览`} />
+      <fieldset className="editor-workspace" disabled={locked}>
+      <div className="game-layout">
+        <section className="preview-area" aria-label="画面">
+          <Stage scene={shownScene} mode={mode} episode={episode} assets={assetImages} fontReady={fontReady} enabled={!playing && dialog !== "preview"}
+            label={mode === "episode" ? "章节标题预览" : "场景预览"} selection={selection} onSelect={select} onEditText={() => focusText(activeScene.id, activeLine)}
+            onPlace={(spriteId, placement) => updateScene((scene) => ({ ...scene, sprites: { ...scene.sprites, items: scene.sprites.items.map((sprite) => sprite.id === spriteId ? { ...sprite, ...placement } : sprite) } }), true)}>
             {backgroundMissing && (
-              <div className={`empty-picker ${activeScene.background.layout}`}>
-                <button className="empty-picker-file" onClick={() => backgroundInputRef.current?.click()}>选择背景</button>
+              <div className={`empty-picker ${activeScene.background.layout} ${shownScene.sprites.enabled && shownScene.sprites.items.some((sprite) => sprite.visible && sprite.assetId) ? "is-aside" : ""}`}>
+                <button className="empty-picker-file" onClick={() => select("background")}>选择背景</button>
                 <button className="empty-picker-clipboard" aria-label="读取剪贴板图片" title="读取剪贴板图片" onClick={readClipboardImage}>
                   <span className="clipboard-icon" aria-hidden="true" />
                 </button>
               </div>
             )}
-          </div>
-          <div className="preview-actions">
-            <button onClick={mode === "episode" ? addEpisodeEntry : addScene}>{activeEntryIsStored && mode === "dialogue" ? "＋ 新建场景" : "＋ 加入序列"}</button>
-            <button disabled={project.scenes.length === 0} onClick={startPlayback}>播放作品 <span aria-hidden="true">▶</span></button>
-          </div>
-          <section className="scene-timeline" aria-label="场景序列">
-            <header>
-              <span>场景序列</span>
-              <button onClick={addScene} aria-label="新增场景">＋ 场景</button>
-            </header>
-            <ol>
-              {project.scenes.length === 0 && (
-                <li className="timeline-empty">
-                  <span>场景序列为空</span>
-                </li>
-              )}
-              {project.scenes.map((scene, index) => (
-                <li
-                  key={scene.id}
-                  className={`${scene.id === activeSceneId ? "selected" : ""} ${draggedSceneId === scene.id ? "dragging" : ""}`}
-                  draggable
-                  onDragStart={() => setDraggedSceneId(scene.id)}
-                  onDragEnd={() => setDraggedSceneId(null)}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={() => dropSceneBefore(scene.id)}
-                >
-                  <button onClick={() => selectEntry(scene)}>
-                    <small>{String(index + 1).padStart(2, "0")}</small>
-                    <span>{scene.label}</span>
-                    <em>{scene.entryType === "episode" ? "章节标题" : scene.dialogue.text || "空场景"}</em>
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <div className="timeline-actions">
-              <button disabled={!activeEntryIsStored} onClick={() => moveScene(-1)} title="左移">←</button>
-              <button disabled={!activeEntryIsStored} onClick={() => moveScene(1)} title="右移">→</button>
-              <button disabled={!activeEntryIsStored} onClick={duplicateActiveScene}>复制</button>
-              <button disabled={!activeEntryIsStored} onClick={deleteActiveScene}>删除</button>
-            </div>
-            <button className="play-project" disabled={project.scenes.length === 0} onClick={startPlayback}>播放作品 <span>▶</span></button>
-          </section>
+          </Stage>
+          <Tray scene={activeScene} shown={shownScene} line={activeLine} number={numberOf} position={{ first: activeIndex === 0, last: activeIndex === scenes.length - 1 }}
+            selection={selection} scenes={scenes} assets={assetRecords} urls={assetUrls} originalAssets={originalAssets}
+            actions={{
+              select, edit: updateScene, chooseBackground, chooseLook, addPerson, removePerson, duplicateEntry, deleteEntry,
+              editAll: (update, discrete) => editScenes((current) => current.map((scene) => scene.entryType === "scene" ? update(scene) : scene), discrete),
+              upload: (kind, fromLine = false) => {
+                setUploadFromLine(fromLine);
+                ({ background: backgroundInputRef, sprite: spriteInputRef, portrait: portraitInputRef })[kind].current?.click();
+              },
+              openLibrary: () => setDialog("places"), enlarge: () => setDialog("preview"),
+              moveEntry: (direction) => moveScene(activeScene.id, scenes[activeIndex + direction].id),
+            }} />
         </section>
-
-        <aside className="settings-pane" aria-label="编辑设置" data-active-panel={activePanel === "sequence" ? "content" : activePanel}>
-          <header className="settings-pane-header">
-            <div className="settings-pane-title"><h2>{mode === "episode" ? "章节设置" : "场景设置"}</h2><button onClick={() => setLibraryOpen(true)}>管理本地素材 <span aria-hidden="true">↗</span></button></div>
-            <nav className="settings-tabs" aria-label="设置分区">
-              {[{ id: "content", label: "内容" }, ...(mode === "dialogue" ? [{ id: "assets", label: "素材" }] : []), { id: "style", label: "样式" }].map((item) => <button key={item.id} type="button" aria-pressed={(activePanel === "sequence" ? "content" : activePanel) === item.id} onClick={() => changeSettingsPanel(item.id)}>{item.label}</button>)}
-            </nav>
-          </header>
-          {mode === "episode" && (
-            <>
-              <section className="settings-section" data-panel="content">
-                <h2>章节</h2>
-                <div className="chapter-fields">
-                  <label className="plain-field"><span>Episode 编号</span><input value={episode.episode} maxLength={3} onChange={(event) => updateEpisode("episode", event.target.value)} /></label>
-                  <label className="plain-field"><span>标题</span><input value={episode.title} maxLength={18} onChange={(event) => updateEpisode("title", event.target.value)} /></label>
-                </div>
-              </section>
-              <section className="settings-section sliders" data-panel="style">
-                <h2>字形</h2>
-                <Slider label="字号" value={episode.titleSize} defaultValue={DEFAULT_EPISODE.titleSize} min={120} max={270} suffix=" px" onChange={(value) => updateEpisode("titleSize", value)} />
-                <Slider label="字距" value={episode.tracking} defaultValue={DEFAULT_EPISODE.tracking} min={-4} max={18} suffix=" px" onChange={(value) => updateEpisode("tracking", value)} />
-                <Slider label="油墨磨损" value={episode.distress} defaultValue={DEFAULT_EPISODE.distress} onChange={(value) => updateEpisode("distress", value)} />
-                <Slider label="水平错片" value={episode.slices} defaultValue={DEFAULT_EPISODE.slices} onChange={(value) => updateEpisode("slices", value)} />
-              </section>
-            </>
-          )}
-
-          {mode === "dialogue" && (
-            <>
-              <section className="settings-section project-section" data-panel="content">
-                <h2>作品信息</h2>
-
-                <label className="plain-field"><span>作品标题</span><input value={project.title} onChange={(event) => setProject((current) => ({ ...current, title: event.target.value }))} /></label>
-                <label className="plain-field"><span>当前场景</span><input value={activeScene.label} onChange={(event) => updateScene((scene) => ({ ...scene, label: event.target.value }))} /></label>
-              </section>
-
-              <ToggleSection group="content" title="对话框" enabled={activeScene.dialogue.enabled} onToggle={(enabled) => toggleSceneComponent("dialogue", enabled)}>
-                <label className="plain-field"><span>对话文字</span><textarea aria-label="对话文字" rows={5} value={activeScene.dialogue.text} onChange={(event) => patchSceneComponent("dialogue", { text: event.target.value })} /></label>
-                <Slider label="文字大小" value={activeScene.dialogue.size} defaultValue={24} min={20} max={42} suffix=" px" onChange={(size) => patchSceneComponent("dialogue", { size })} />
-                <Slider label="框体位置" value={activeScene.dialogue.y} defaultValue={520} min={470} max={580} suffix=" px" onChange={(y) => patchSceneComponent("dialogue", { y })} />
-                <Slider label="逐字速度" value={activeScene.dialogue.charactersPerSecond} defaultValue={28} min={5} max={80} suffix=" 字/秒" onChange={(charactersPerSecond) => patchSceneComponent("dialogue", { charactersPerSecond })} />
-              </ToggleSection>
-
-              <ToggleSection group="content" title="姓名牌" enabled={activeScene.nameplate.enabled} onToggle={(enabled) => toggleSceneComponent("nameplate", enabled)}>
-                <label className="plain-field"><span>姓名</span><input value={activeScene.nameplate.text} onChange={(event) => patchSceneComponent("nameplate", { text: event.target.value })} /></label>
-              </ToggleSection>
-
-              <ToggleSection group="assets" title="背景" enabled={activeScene.background.enabled} onToggle={(enabled) => toggleSceneComponent("background", enabled)}>
-                <AssetFileActions label="背景" asset={activeBackgroundAsset} url={assetUrls.get(activeScene.background.assetId ?? "")} onChoose={() => backgroundInputRef.current?.click()} onRemove={() => patchSceneComponent("background", { assetId: undefined })} />
-                <p className="setting-label">显示方式</p>
-                <Segmented value={activeScene.background.layout} options={[{ value: "framed", label: "框内" }, { value: "fullscreen", label: "全屏" }]} onChange={(layout) => patchSceneComponent("background", { layout })} />
-                <AssetSources kind="background" assets={assetRecords} urls={assetUrls} selectedId={activeScene.background.assetId} onSelect={selectBackgroundAsset} originalAssets={originalAssets} onImport={importOriginalAsset} />
-              </ToggleSection>
-              <section className="settings-section" data-panel="style">
-                <h2>背景样式</h2>
-                {activeBackgroundIsDynamic ? (
-                  <p className="original-cg-note">GIF / 视频背景保留原始动态画面，不参与色彩处理；大文件会占用较多浏览器本地空间</p>
-                ) : activeBackgroundIsOriginalCg ? (
-                  <p className="original-cg-note">原作 CG 保留原图，不参与色彩处理</p>
-                ) : (
-                  <details className="settings-disclosure">
-                    <summary>色彩</summary>
-                    <div className="palette-list">
-                      <button className={activeScene.background.processing.treatment === "original" ? "selected original-option" : "original-option"} onClick={() => patchProcessing({ treatment: "original" })}>
-                        <span>原图</span><i><b /><b /><b /><b /><b /></i>
-                      </button>
-                      {(Object.keys(PALETTES) as PaletteName[]).map((key) => (
-                        <button key={key} className={activeScene.background.processing.treatment === "processed" && activeScene.background.processing.palette === key ? "selected" : ""} onClick={() => applyPalette(key)}>
-                          <span>{PALETTES[key].label}</span>
-                          <i>{PALETTES[key].colors.map((color, index) => <b key={`${color}-${index}`} style={{ background: color }} />)}</i>
-                        </button>
-                      ))}
-                    </div>
-                    {activeScene.background.processing.treatment === "processed" && (
-                      <div className="inline-sliders">
-                        <Slider label="曝光" value={activeScene.background.processing.exposure} defaultValue={PALETTES[activeScene.background.processing.palette].tuning.exposure} max={55} onChange={(exposure) => patchProcessing({ exposure })} />
-                        <Slider label="对比度" value={activeScene.background.processing.contrast} defaultValue={PALETTES[activeScene.background.processing.palette].tuning.contrast} onChange={(contrast) => patchProcessing({ contrast })} />
-                        <Slider label="色阶压缩" value={activeScene.background.processing.threshold} defaultValue={PALETTES[activeScene.background.processing.palette].tuning.threshold} onChange={(threshold) => patchProcessing({ threshold })} />
-                        <Slider label="网点颗粒" value={activeScene.background.processing.grain} defaultValue={PALETTES[activeScene.background.processing.palette].tuning.grain} onChange={(grain) => patchProcessing({ grain })} />
-                        <Slider label="边缘压暗" value={activeScene.background.processing.edge} defaultValue={PALETTES[activeScene.background.processing.palette].tuning.edge} onChange={(edge) => patchProcessing({ edge })} />
-                        <Slider label="失焦" value={activeScene.background.processing.blur} defaultValue={PALETTES[activeScene.background.processing.palette].tuning.blur} max={8} suffix=" px" onChange={(blur) => patchProcessing({ blur })} />
-                      </div>
-                    )}
-                  </details>
-                )}
-                <h3>取景</h3>
-                <Slider label="缩放" value={activeScene.background.processing.zoom} defaultValue={100} min={100} max={180} suffix="%" onChange={(zoom) => patchProcessing({ zoom })} />
-                <Slider label="水平位置" value={activeScene.background.processing.cropX} defaultValue={50} suffix="%" onChange={(cropX) => patchProcessing({ cropX })} />
-                <Slider label="垂直位置" value={activeScene.background.processing.cropY} defaultValue={50} suffix="%" onChange={(cropY) => patchProcessing({ cropY })} />
-              </section>
-
-              <ToggleSection group="content" title="日期" enabled={activeScene.date.enabled} onToggle={(enabled) => toggleSceneComponent("date", enabled)}>
-                <label className="plain-field"><span>显示文字</span><input value={activeScene.date.text} onChange={(event) => patchSceneComponent("date", { text: event.target.value })} /></label>
-                <Slider label="水平位置" value={activeScene.date.x} defaultValue={150} min={40} max={300} suffix=" px" onChange={(x) => patchSceneComponent("date", { x })} />
-                <Slider label="垂直位置" value={activeScene.date.y} defaultValue={66} min={30} max={85} suffix=" px" onChange={(y) => patchSceneComponent("date", { y })} />
-              </ToggleSection>
-
-              <ToggleSection group="assets" title="立绘" enabled={activeScene.sprites.enabled} onToggle={(enabled) => toggleSceneComponent("sprites", enabled)}>
-                <button className="line-button sprite-add-button" onClick={() => addSprite()}><span>＋ 添加立绘</span><b>{activeScene.sprites.items.length}</b></button>
-
-                {activeScene.sprites.items.length > 0 ? (
-                  <div className="sprite-layer-list" aria-label="立绘图层">
-                    {activeScene.sprites.items.map((sprite, index) => {
-                      const asset = assetRecords.find((record) => record.id === sprite.assetId);
-                      return (
-                        <article key={sprite.id} className={`sprite-layer ${activeSprite?.id === sprite.id ? "selected" : ""} ${sprite.visible ? "" : "is-hidden"}`}>
-                          <button type="button" className="sprite-layer-select" onClick={() => setActiveSpriteId(sprite.id)}>
-                            <span className="sprite-layer-thumb">
-                              {sprite.assetId && assetUrls.get(sprite.assetId)
-                                ? <img src={assetUrls.get(sprite.assetId)} alt="" />
-                                : <i>+</i>}
-                            </span>
-                            <span className="sprite-layer-copy">
-                              <b>{String(index + 1).padStart(2, "0")} {sprite.label}</b>
-                              <small>{asset?.name ?? "尚未选择素材"}</small>
-                            </span>
-                          </button>
-                          <div className="sprite-layer-actions">
-                            <button type="button" title={sprite.visible ? "隐藏" : "显示"} aria-label={sprite.visible ? "隐藏立绘" : "显示立绘"} onClick={() => patchSprite(sprite.id, { visible: !sprite.visible })}>{sprite.visible ? "●" : "○"}</button>
-                            <button type="button" title="后移一层" aria-label="后移一层" disabled={index === 0} onClick={() => moveSprite(sprite.id, -1)}>↓</button>
-                            <button type="button" title="前移一层" aria-label="前移一层" disabled={index === activeScene.sprites.items.length - 1} onClick={() => moveSprite(sprite.id, 1)}>↑</button>
-                            <button type="button" title="删除" aria-label="删除立绘" onClick={() => removeSprite(sprite.id)}>×</button>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="empty-assets sprite-empty">这个场景还没有立绘。添加后可分别调整位置与层级。</p>
-                )}
-
-                {activeSprite && (
-                  <div className="sprite-layer-editor">
-                    <h3>当前立绘</h3>
-                    <label className="plain-field"><span>图层名称</span><input value={activeSprite.label} onChange={(event) => patchSprite(activeSprite.id, { label: event.target.value })} /></label>
-                    <AssetFileActions label="立绘素材" asset={assetRecords.find((asset) => asset.id === activeSprite.assetId)} url={assetUrls.get(activeSprite.assetId ?? "")} onChoose={() => spriteInputRef.current?.click()} />
-                    <p className="setting-label">快捷位置</p>
-                    <Segmented value={activeSprite.position} options={[{ value: "left", label: "左" }, { value: "center", label: "中" }, { value: "right", label: "右" }]} onChange={(position) => patchSprite(activeSprite.id, { position })} />
-                    <Slider label="缩放" value={activeSprite.scale} defaultValue={100} min={40} max={160} suffix="%" onChange={(scale) => patchSprite(activeSprite.id, { scale })} />
-                    <Slider label="水平微调" value={activeSprite.offsetX} defaultValue={0} min={-500} max={500} suffix=" px" onChange={(offsetX) => patchSprite(activeSprite.id, { offsetX })} />
-                    <Slider label="垂直微调" value={activeSprite.offsetY} defaultValue={0} min={-300} max={300} suffix=" px" onChange={(offsetY) => patchSprite(activeSprite.id, { offsetY })} />
-                    <label className="simple-check"><input type="checkbox" checked={activeSprite.flipX} onChange={(event) => patchSprite(activeSprite.id, { flipX: event.target.checked })} /><span>水平翻转</span></label>
-                    <AssetSources kind="sprite" assets={assetRecords} urls={assetUrls} selectedId={activeSprite.assetId} onSelect={assignSpriteAsset} originalAssets={originalAssets} onImport={importOriginalAsset} />
-                  </div>
-                )}
-              </ToggleSection>
-
-              <ToggleSection group="assets" title="右下头像" enabled={activeScene.portrait.enabled} onToggle={(enabled) => toggleSceneComponent("portrait", enabled)}>
-                <AssetFileActions label="头像" asset={assetRecords.find((asset) => asset.id === activeScene.portrait.assetId)} url={assetUrls.get(activeScene.portrait.assetId ?? "")} onChoose={() => portraitInputRef.current?.click()} />
-                <p className="setting-label">头像位置</p>
-                <Segmented value={activeScene.portrait.position} options={[{ value: "bottom-left", label: "左下" }, { value: "bottom-right", label: "右下" }]} onChange={(position) => patchSceneComponent("portrait", { position })} />
-                <Slider label="尺寸" value={activeScene.portrait.size} defaultValue={170} min={90} max={230} suffix=" px" onChange={(size) => patchSceneComponent("portrait", { size })} />
-                <AssetSources kind="portrait" assets={assetRecords} urls={assetUrls} selectedId={activeScene.portrait.assetId} onSelect={(assetId) => patchSceneComponent("portrait", { assetId, enabled: true })} originalAssets={originalAssets} onImport={importOriginalAsset} />
-              </ToggleSection>
-
-              <ToggleSection title="飘雪" enabled={activeScene.snow.enabled} onToggle={(enabled) => toggleSceneComponent("snow", enabled)}>
-                <Slider label="密度" value={activeScene.snow.density} defaultValue={36} min={5} max={100} onChange={(density) => patchSceneComponent("snow", { density })} />
-                <Slider label="速度" value={activeScene.snow.speed} defaultValue={35} min={5} max={100} onChange={(speed) => patchSceneComponent("snow", { speed })} />
-                <Slider label="尺寸" value={activeScene.snow.size} defaultValue={5} min={1} max={12} suffix=" px" onChange={(size) => patchSceneComponent("snow", { size })} />
-                <Slider label="摆动" value={activeScene.snow.drift} defaultValue={24} min={0} max={80} suffix=" px" onChange={(drift) => patchSceneComponent("snow", { drift })} />
-                <label className="color-field"><span>颜色</span><input type="color" value={activeScene.snow.color} onChange={(event) => patchSceneComponent("snow", { color: event.target.value })} /></label>
-              </ToggleSection>
-
-              <ToggleSection title="底部菜单" enabled={activeScene.menu.enabled} onToggle={(enabled) => toggleSceneComponent("menu", enabled)} />
-
-            </>
-          )}
+        <aside className="script-pane" aria-label="剧本">
+          <ScriptEditor scenes={scenes} activeSceneId={activeScene.id} activeLine={activeLine} blank={blank} assets={assetRecords} urls={assetUrls}
+            onActivate={activate} onEditLines={editLines} onEditScene={editScene} onPick={pick} onAddScene={addScene} onAddChapter={addChapter}
+            onMoveScene={moveScene} onPlay={() => void startPlayback(shownScene)} onExample={() => void addExample()} />
+          <footer className="site-footer" aria-label="关于项目">
+            <img className="site-corner-logo" src="/brand/zato-game-scene-generator.png" alt="Z.A.T.O. Game Scene Generator" />
+            <BilibiliLink />
+          </footer>
         </aside>
-      </section>
+      </div>
       </fieldset>
-      <nav className="mobile-panels" aria-label="编辑面板">
-        {[{ id: "content", label: "内容", icon: "文" }, { id: "assets", label: "素材", icon: "▧" }, { id: "style", label: "样式", icon: "☷" }, { id: "sequence", label: "序列", icon: "▤" }].map((item) => <button key={item.id} aria-pressed={activePanel === item.id} disabled={mode === "episode" && item.id === "assets"} onClick={() => changeSettingsPanel(item.id)}><span aria-hidden="true">{item.icon}</span>{item.label}{item.id === "sequence" && <small>{project.scenes.length}</small>}</button>)}
-      </nav>
-      {helpOpen && <Tutorial onClose={() => setHelpOpen(false)} onExample={addExample} />}
-      {previewOpen && <Preview scene={activeScene} mode={mode} episode={episode} assets={assetImages} onClose={() => setPreviewOpen(false)} />}
-      {exportOpen && <Modal title="保存与导出" onClose={() => setExportOpen(false)} className="export-modal">
+      {dialog === "help" && <Tutorial onClose={() => setDialog(null)} onExample={addExample} />}
+      {dialog === "preview" && <Preview scene={shownScene} mode={mode} episode={episode} assets={assetImages} onClose={() => setDialog(null)} />}
+      {dialog === "places" && <Modal title="全部背景" onClose={() => setDialog(null)} className="places-modal">
+        <AssetSources kind="background" assets={assetRecords} urls={assetUrls} selectedId={activeScene.background.assetId} originalAssets={originalAssets}
+          onSelect={(id) => { setDialog(null); void chooseBackground(id); }} onImport={async (asset) => { await chooseBackground(asset); setDialog(null); }} />
+      </Modal>}
+      {dialog === "export" && <Modal title="保存与导出" onClose={() => setDialog(null)} className="export-modal">
         <p className="modal-intro">选择适合这次创作的格式。</p>
         {notice && <p className="export-notice" role="alert">{notice}</p>}
         <div className="export-options">
+          <button disabled={!storageReady || exporting || !fontReady} onClick={() => setDialog("video")}><strong>视频 MP4 <span>↗</span></strong><small>自动播放整段故事 · 投稿 B 站或导入剪辑软件</small></button>
           <button disabled={!storageReady || exporting || !fontReady} onClick={async () => { try { await exportCurrent(); } catch (error) { setNotice(error instanceof Error ? error.message : "图片导出失败"); } }}><strong>当前画面 PNG <span>↗</span></strong><small>1280 × 720 · 分享一张图片</small></button>
           {mode === "episode" && <button disabled={!storageReady || exporting || !fontReady} onClick={exportTransparentEpisode}><strong>透明标题 PNG <span>↗</span></strong><small>保留透明背景 · 叠加到其他画面</small></button>}
-          <button disabled={!storageReady || exporting} onClick={exportProjectBundle}><strong>导出工程 <span>↗</span></strong><small>包含草稿与素材 · 备份或换设备继续编辑</small></button>
-          <button disabled={!storageReady || exporting || !project.scenes.length || !fontReady} onClick={exportStandalone}><strong>可播放 HTML <span>↗</span></strong><small>打包场景序列 · 在浏览器打开播放</small></button>
+          <button disabled={!storageReady || exporting || !fontReady} onClick={exportStandalone}><strong>可播放 HTML <span>↗</span></strong><small>打包整部作品 · 观众自己点击推进</small></button>
+          <button disabled={!storageReady || exporting} onClick={exportProjectBundle}><strong>导出工程 <span>↗</span></strong><small>包含剧本与素材 · 备份或换设备继续编辑</small></button>
           <button disabled={exporting || importing} onClick={() => projectInputRef.current?.click()}><strong>导入工程 <span>↙</span></strong><small>打开此前导出的 .zato.json 文件</small></button>
         </div>
-        <p className="modal-footnote">自动保存位于当前浏览器，建议定期导出工程备份。动态背景导出 PNG 时会截取当前一帧。</p>
+        <p className="modal-footnote">自动保存位于当前浏览器，建议定期导出工程备份。动态背景导出 PNG 时会截取当前一帧。<button type="button" onClick={() => setDialog("library")}>管理本地素材</button></p>
       </Modal>}
-      {libraryOpen && <Modal title="本地素材" onClose={() => setLibraryOpen(false)}>
-        <p className="modal-intro">{assetRecords.length} 项素材。被作品、草稿或撤销记录使用的素材会保留。</p>
+      {dialog === "video" && <VideoExport title={project.title} scenes={scenes} current={activeScene} records={assetRecords} loadAssets={ensureAssets}
+        onBusy={setExporting} onClose={() => setDialog(null)} />}
+      {dialog === "library" && <Modal title="本地素材" onClose={() => setDialog(null)}>
+        <p className="modal-intro">{assetRecords.length} 项素材。被作品或撤销记录使用的素材会保留。</p>
         <div className="library-manager">{assetRecords.map((asset) => <div key={asset.id}><span>{asset.name}<small>{(asset.blob.size / 1024 / 1024).toFixed(2)} MB{referenced.has(asset.id) ? " · 使用中" : ""}</small></span><button disabled={protectedAssetIds.has(asset.id)} onClick={() => void removeAsset(asset.id).catch(() => setNotice("素材删除失败，请重试。"))}>删除</button></div>)}</div>
       </Modal>}
 
-      <footer className="site-footer" aria-label="关于项目">
-        <img className="site-corner-logo" src="/brand/zato-game-scene-generator.png" alt="Z.A.T.O. Game Scene Generator" />
-        <BilibiliLink />
-      </footer>
       <input ref={backgroundInputRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/ogg" onChange={chooseAsset("background")} />
       <input ref={spriteInputRef} className="hidden-input" type="file" accept="image/png,image/webp" onChange={chooseAsset("sprite")} />
       <input ref={portraitInputRef} className="hidden-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseAsset("portrait")} />
       <input ref={projectInputRef} className="hidden-input" type="file" accept=".json,.zato,application/json" onChange={importProjectBundle} />
 
-      {playing && <StoryPlayer project={project} assets={assetImages} loadAssets={ensureAssets} onClose={() => setPlaying(false)} />}
+      {playing && <StoryPlayer project={project} startId={playing.startId} assets={assetImages} loadAssets={ensureAssets} onClose={() => setPlaying(null)} />}
     </main>
   );
 }

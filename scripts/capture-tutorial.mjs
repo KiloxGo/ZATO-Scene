@@ -1,4 +1,5 @@
 import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 // Capture in disposable browser contexts; the user's browser storage is untouched.
@@ -14,6 +15,7 @@ async function seed(page) {
     const { saveProjectWithAssets } = await import("/src/storage.ts");
     const { cropOriginalBackgroundFrame } = await import("/src/assetPreparation.ts");
     const background = await cropOriginalBackgroundFrame(await (await fetch("/original-assets/bgs/street.png")).blob());
+    const angry = await (await fetch("/original-assets/sprites/marina/uniform/muangry.png")).blob();
     const sprite = await (await fetch("/original-assets/sprites/marina/uniform/muneutral.png")).blob();
     const scene = createScene(2);
     scene.label = "街道上的对话";
@@ -21,16 +23,23 @@ async function seed(page) {
     scene.sprites = { enabled: true, items: [{ ...createSpriteInstance(), assetId: "tutorial-sprite", label: "玛丽娜" }] };
     scene.nameplate = { enabled: true, text: "玛丽娜" };
     scene.dialogue.text = "从这里开始，写下属于你的故事。";
+    scene.dialogue.text = "雪落得很慢，街灯一盏一盏亮起来。";
+    scene.nameplate = { enabled: false, text: "" };
+    const { createLine, getLines, setLines } = await import("/src/script.ts");
+    const [marina] = scene.sprites.items;
+    marina.position = "left";
+    const written = setLines(scene, [...getLines(scene), createLine({ speaker: "玛丽娜", text: "你又在发呆。" }),
+      createLine({ speaker: "玛丽娜", text: "我说，你到底有没有在听？", looks: { [marina.id]: "tutorial-angry" } })]);
     const next = cloneScene(scene, 3);
-    next.label = "下一句对话";
-    next.dialogue.text = "每一个画面，都可以成为新的起点。";
+    next.label = "场景 3";
+    next.dialogue.text = "她没有等我回答。";
     const chapter = { ...DEFAULT_EPISODE, episode: "1", title: "YOUR STORY" };
     const title = createEpisodeEntry(chapter);
-    const project = { ...createProject(), title: "我的第一段故事", scenes: [title, scene, next],
-      workspace: { draftScene: createScene(), episode: chapter, mode: "episode", activeSceneId: title.id } };
+    const project = { ...createProject(), title: "雪停之前", scenes: [title, written, next], workspace: { activeSceneId: written.id } };
     await saveProjectWithAssets(project, [
       { id: "tutorial-background", kind: "background", name: "[原作] 背景 - street", mimeType: background.type, blob: background, createdAt: 0, source: { type: "original", group: "背景", assetId: "original:bgs/street.png" } },
-      { id: "tutorial-sprite", kind: "sprite", name: "[原作] 玛丽娜 - muneutral", mimeType: sprite.type, blob: sprite, createdAt: 0, source: { type: "original", group: "玛丽娜", assetId: "original:sprites/marina/uniform/muneutral.png" } },
+      { id: "tutorial-sprite", kind: "sprite", name: "[原作] 玛丽娜 - muneutral", mimeType: sprite.type, blob: sprite, createdAt: 0, source: { type: "original", group: "玛丽娜 · uniform", assetId: "original:sprites/marina/uniform/muneutral.png" } },
+      { id: "tutorial-angry", kind: "sprite", name: "[原作] 玛丽娜 - muangry", mimeType: angry.type, blob: angry, createdAt: 0, source: { type: "original", group: "玛丽娜 · uniform", assetId: "original:sprites/marina/uniform/muangry.png" } },
     ]);
   });
   await page.goto(baseURL);
@@ -39,26 +48,14 @@ async function seed(page) {
   await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}input,textarea{caret-color:transparent!important}:focus{outline:none!important}" });
 }
 
-async function screenshot(page, device, id, focus, targets) {
+async function screenshot(page, device, id, targets) {
   await page.evaluate(() => document.querySelectorAll("[data-tutorial-capture]").forEach((node) => node.remove()));
-  await focus.scrollIntoViewIfNeeded();
-  if (device === "desktop") await focus.evaluate((element) => {
-    const pane = element.closest(".settings-pane");
-    if (pane) {
-      const header = pane.querySelector(".settings-pane-header");
-      pane.scrollTop += element.getBoundingClientRect().top - pane.getBoundingClientRect().top - (header?.getBoundingClientRect().height ?? 0) - 16;
-    }
-  });
-  if (device === "mobile" && !(await page.locator("dialog[open]").count())) {
-    await focus.evaluate((element) => window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - 90));
-  }
   await page.waitForLoadState("networkidle");
   const boxes = await Promise.all(targets.map((target) => target.boundingBox()));
-  let desktopTop = Math.max(0, Math.min(320, Math.ceil(Math.max(...boxes.map((box) => box.y + box.height)) - 472)));
-  if (desktopTop > 0 && desktopTop < 72) desktopTop = 72;
-  const region = device === "mobile"
-    ? { x: 0, y: Math.floor(Math.min(340, Math.max(72, (await focus.boundingBox()).y - 14))), width: 390, height: 480 }
-    : { x: 0, y: desktopTop, width: 1280, height: 480 };
+  // The shortest scroll that still shows every annotated control.
+  const { width, height } = page.viewportSize();
+  const bottom = Math.ceil(Math.max(...boxes.map((box) => box.y + box.height))) + 8;
+  const region = { x: 0, y: Math.max(0, Math.min(height - 480, bottom - 480)), width, height: 480 };
   for (const box of boxes) {
     if (!box || box.y < region.y || box.y + box.height > region.y + region.height) throw new Error(`${device}/${id}: annotation outside screenshot ${JSON.stringify({ boxes, region })}`);
   }
@@ -91,7 +88,7 @@ async function screenshot(page, device, id, focus, targets) {
       root.append(frame);
     }
   }, { boxes, region, cropped: true });
-  const path = new URL(`${device}/${id}.png`, destination).pathname;
+  const path = fileURLToPath(new URL(`${device}/${id}.png`, destination));
   await page.locator("#tutorial-capture-region").screenshot({ path });
   await page.evaluate(() => document.querySelectorAll("[data-tutorial-capture]").forEach((node) => node.remove()));
   console.log(`Captured ${device}/${id}.png`);
@@ -103,30 +100,30 @@ try {
     const context = await browser.newContext({ viewport: device === "desktop" ? { width: 1280, height: 800 } : { width: 390, height: 900 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     await seed(page);
-    const panel = async (name) => {
-      if (device === "desktop" && name === "序列") return;
-      await page.getByRole("navigation", { name: device === "mobile" ? "编辑面板" : "设置分区" }).getByRole("button", { name, exact: false }).click();
-    };
-    const title = page.locator('.settings-section:has(h2:text-is("章节"))');
-    await screenshot(page, device, "title", title, [title]);
-    await panel("样式");
-    const type = page.locator(".settings-section.sliders");
-    await screenshot(page, device, "type", type, [type.locator(".setting-slider").first().locator('input[type="range"]'), type.getByRole("button", { name: "重置字号", exact: true })]);
-    await page.getByRole("button", { name: "场景编辑", exact: true }).click();
-    await panel("素材");
-    const background = page.locator('.component-section:has(h2:text-is("背景"))');
-    await screenshot(page, device, "background", background, [background.locator(".line-button").first(), background.getByRole("searchbox")]);
-    const sprites = page.locator('.component-section:has(h2:text-is("立绘"))');
-    await screenshot(page, device, "sprites", sprites, [sprites.locator(".sprite-add-button"), sprites.locator(".sprite-layer-list")]);
-    await panel("内容");
-    const dialogue = page.locator('.component-section:has(h2:text-is("对话框"))');
-    await screenshot(page, device, "dialogue", dialogue, [dialogue.locator("textarea")]);
-    await panel("序列");
-    const sequence = page.locator(".scene-timeline");
-    await screenshot(page, device, "sequence", sequence, [sequence.locator("ol"), sequence.locator(".play-project")]);
+    const tray = page.locator(".tray");
+    const strip = tray.locator(".tray-strip");
+    const actions = tray.locator(".tray-actions");
+    const script = page.locator(".script-scene").first();
+    await page.getByLabel("第 2 句台词").first().focus();
+    if (device === "mobile") await page.evaluate(() => window.scrollTo(0, document.querySelector(".script-lines").getBoundingClientRect().top + scrollY - 280));
+    await screenshot(page, device, "dialogue", [script.locator(".script-line").first(), script.locator(".script-tools")]);
+    await page.getByRole("button", { name: "画面上的背景" }).click({ position: { x: 5, y: 5 } });
+    await screenshot(page, device, "background", [strip, actions]);
+    await page.locator(".stage-sprite").focus();
+    await screenshot(page, device, "sprites", [strip, actions]);
+    await page.keyboard.press("Escape");
+    await strip.getByRole("button", { name: "添加人物" }).evaluate((card) => card.scrollIntoView({ inline: "end" }));
+    await screenshot(page, device, "type", [strip.getByRole("button", { name: "台词框" }), strip.getByRole("button", { name: "添加人物" })]);
+    await page.getByLabel("标题", { exact: true }).focus();
+    if (device === "mobile") await page.evaluate(() => window.scrollTo(0, 0));
+    await screenshot(page, device, "title", [page.locator(".script-chapter")]);
+    await page.getByRole("button", { name: "目录" }).click();
+    if (device === "mobile") await page.evaluate(() => window.scrollTo(0, 0));
+    await screenshot(page, device, "sequence", [device === "mobile" ? page.locator(".script-outline li").first() : page.locator(".script-outline"), page.getByRole("button", { name: "播放作品" })]);
+    await page.locator(".script-outline button").nth(1).click();
     await page.getByRole("button", { name: "导出", exact: true }).click();
     const choices = page.locator(".export-options");
-    await screenshot(page, device, "export", choices, [choices.getByRole("button", { name: "当前画面 PNG" }), choices.getByRole("button", { name: "导出工程" }), choices.getByRole("button", { name: "可播放 HTML" })]);
+    await screenshot(page, device, "export", ["视频 MP4", "可播放 HTML", "导出工程"].map((name) => choices.getByRole("button", { name })));
     await context.close();
   }
 } finally { await browser.close(); }

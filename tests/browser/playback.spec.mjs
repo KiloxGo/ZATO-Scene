@@ -55,7 +55,7 @@ for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {
     await page.getByRole("dialog").getByRole("button", { name: "可播放 HTML" }).click();
     const html = await readFile(await (await downloading).path(), "utf8");
     await page.getByRole("button", { name: "关闭保存与导出" }).click();
-    await page.locator(".preview-actions").getByRole("button", { name: "播放作品" }).click();
+    await page.getByRole("button", { name: "播放作品" }).click();
     await expect(page.locator(".player-loading")).toHaveCount(0);
     const text = page.locator(".playback-text");
     await expect.poll(() => text.textContent()).not.toBe("");
@@ -87,8 +87,8 @@ for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {
     const frames = await offline.locator("#project-data").evaluate(async (element) => {
       const data = JSON.parse(element.textContent);
       return Promise.all(data.scenes.map(async ({ frame }) => {
-        const image = new Image(); image.src = frame; await image.decode();
-        return { png: frame.startsWith("data:image/png;"), width: image.naturalWidth, height: image.naturalHeight };
+        const image = new Image(); image.src = data.images[frame]; await image.decode();
+        return { png: image.src.startsWith("data:image/png;"), width: image.naturalWidth, height: image.naturalHeight };
       }));
     });
     expect(frames).toEqual(Array(3).fill({ png: true, width: 2560, height: 1440 }));

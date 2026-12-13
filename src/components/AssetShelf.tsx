@@ -4,19 +4,6 @@ import type { OriginalAsset } from "../originalAssets";
 import { isOriginalStoredAsset } from "../storage";
 import type { StoredAsset } from "../storage";
 
-export function AssetFileActions({ label, asset, url, onChoose, onRemove }: {
-  label: string; asset?: StoredAsset; url?: string; onChoose: () => void; onRemove?: () => void;
-}) {
-  return <div className="asset-file-row">
-    <button className="line-button asset-file-button" onClick={onChoose}>
-      <span className="asset-file-preview" aria-hidden="true">{asset && url && !asset.mimeType.startsWith("video/") ? <img src={url} alt="" /> : asset?.mimeType.startsWith("video/") ? "▶" : "＋"}</span>
-      <span className="asset-file-copy"><span>{asset ? `更换${label}` : `选择${label}`}</span><small title={asset?.name}>{asset?.name || "从设备上传"}</small></span>
-      <span aria-hidden="true">↗</span>
-    </button>
-    {asset && onRemove && <button className="asset-remove" aria-label={`移除当前${label}`} onClick={onRemove}>移除</button>}
-  </div>;
-}
-
 export function AssetSources({ kind, assets, urls, selectedId, onSelect, originalAssets, onImport }: {
   kind: AssetKind; assets: StoredAsset[]; urls: ReadonlyMap<string, string>; selectedId?: string;
   onSelect: (id: string) => void; originalAssets: OriginalAsset[]; onImport: (asset: OriginalAsset) => Promise<void>;

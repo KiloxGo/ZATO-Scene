@@ -3,6 +3,7 @@ import type { AssetMap, Scene, StoryProject } from "./model";
 import { EPISODE_TRANSITION_TIMING } from "./episodeTransition";
 import { blobToDataUrl } from "./projectBundle";
 import { renderEpisode, renderScene } from "./renderer";
+import { expandScenes } from "./script";
 import type { StoredAsset } from "./storage";
 import paintingSource from "./playbackPainting.js?raw";
 import playerSource from "./standalonePlayer.js?raw";
@@ -10,8 +11,9 @@ import textSource from "./playbackText.js?raw";
 import playbackStyles from "./playback.css?raw";
 
 export type StandaloneScene = Pick<Scene, "entryType" | "background" | "dialogue" | "portrait" | "menu" | "snow"> & {
-  frame: string;
-  foreground?: string;
+  /** Indexes into StandaloneData.images; lines that look alike share a picture. */
+  frame: number;
+  foreground?: number;
   dynamicBackground: boolean;
   mediaId?: string;
   mediaType?: string;
@@ -23,6 +25,7 @@ export type StandaloneData = {
   backgroundFrame: typeof BG_FRAME;
   mediaSources: Record<string, string>;
   episodeTransition: typeof EPISODE_TRANSITION_TIMING;
+  images: string[];
   scenes: StandaloneScene[];
 };
 
@@ -46,28 +49,38 @@ export async function createStandaloneHtml(
   assetRecords: StoredAsset[] = [],
 ) {
   const recordsById = new Map(assetRecords.map((asset) => [asset.id, asset]));
-  const frames = project.scenes.map((scene) => {
+  const scenes = expandScenes(project.scenes);
+  const images: string[] = [];
+  const imageIndexes = new Map<string, number>();
+  const picture = (key: unknown, paint: (canvas: HTMLCanvasElement) => void) => {
+    const id = JSON.stringify(key);
+    const existing = imageIndexes.get(id);
+    if (existing !== undefined) return existing;
     const canvas = document.createElement("canvas");
     canvas.width = STAGE.width * PLAYBACK_SCALE;
     canvas.height = STAGE.height * PLAYBACK_SCALE;
+    paint(canvas);
+    imageIndexes.set(id, images.length);
+    return images.push(canvas.toDataURL("image/png")) - 1;
+  };
+  const frames = scenes.map((scene) => {
     const backgroundAsset = scene.background.assetId ? recordsById.get(scene.background.assetId) : undefined;
     const dynamicBackground = Boolean(scene.entryType !== "episode" && scene.background.enabled
       && (backgroundAsset?.mimeType === "image/gif" || backgroundAsset?.mimeType.startsWith("video/")));
     const isEpisode = scene.entryType === "episode" && scene.episode;
-    if (isEpisode) renderEpisode(canvas, isEpisode);
-    else renderScene(
-      canvas,
-      { ...scene, snow: { ...scene.snow, enabled: false } },
-      dynamicBackground ? new Map([...assets].filter(([id]) => id !== scene.background.assetId)) : assets,
-      { layer: "base", transparentStage: dynamicBackground },
-    );
-    const frame = canvas.toDataURL("image/png");
-    let foreground: string | undefined;
+    const frame = isEpisode
+      ? picture(["episode", isEpisode], (canvas) => renderEpisode(canvas, isEpisode))
+      : picture(["base", scene.background, scene.date, scene.sprites], (canvas) => renderScene(
+        canvas,
+        { ...scene, snow: { ...scene.snow, enabled: false } },
+        dynamicBackground ? new Map([...assets].filter(([id]) => id !== scene.background.assetId)) : assets,
+        { layer: "base", transparentStage: dynamicBackground },
+      ));
+    let foreground: number | undefined;
     if (!isEpisode && scene.dialogue.enabled) {
-      renderScene(canvas, { ...scene, menu: { enabled: false } }, assets, {
+      foreground = picture(["dialogue", scene.dialogue.y, scene.nameplate.enabled && scene.nameplate.text, scene.portrait.enabled && scene.portrait], (canvas) => renderScene(canvas, { ...scene, menu: { enabled: false } }, assets, {
         layer: "dialogue", visibleCharacters: 0, transparentStage: true,
-      });
-      foreground = canvas.toDataURL("image/png");
+      }));
     }
     return { frame, foreground, backgroundAsset, dynamicBackground };
   });
@@ -85,7 +98,8 @@ export async function createStandaloneHtml(
     backgroundFrame: BG_FRAME,
     mediaSources,
     episodeTransition: EPISODE_TRANSITION_TIMING,
-    scenes: project.scenes.map((scene, index) => ({
+    images,
+    scenes: scenes.map((scene, index) => ({
       entryType: scene.entryType,
       frame: frames[index].frame,
       foreground: frames[index].foreground,

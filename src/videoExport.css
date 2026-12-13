@@ -1,0 +1,21 @@
+.video-modal { width: min(620px, calc(100vw - 24px)); }
+.video-export { padding: 8px 28px 28px; color: #c9c9bd; font-size: .875rem; line-height: 1.7; }
+.video-export .export-notice { margin: 12px 0; }
+.video-export video { display: block; width: 100%; margin-top: 16px; aspect-ratio: 16 / 9; background: #000; }
+.video-export strong { color: #f0f0ed; font-weight: 400; overflow-wrap: anywhere; }
+.video-note { margin: 8px 0; color: #a4a49a; font-size: .8125rem; }
+.video-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 24px 0 4px; }
+.video-summary strong, .video-percent { color: #f0f0ed; font: 2.75rem/1.1 "Zato Courier", var(--mono); }
+.video-percent { margin: 28px 0 12px; }
+.video-percent small { margin-left: 4px; font-size: 1rem; }
+/* Progress is the game's plain thin line, filling up. */
+.video-export progress { display: block; width: 100%; height: 3px; border: 0; background: #33332f; appearance: none; }
+.video-export progress::-webkit-progress-bar { background: #33332f; }
+.video-export progress::-webkit-progress-value { background: #f0f0ed; }
+.video-export progress::-moz-progress-bar { background: #f0f0ed; }
+.video-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.video-buttons button { min-height: 44px; padding: 8px 18px; border: 1px solid #5b5b51; }
+.video-buttons button:hover { border-color: #b9b9a7; background: #20201b; }
+.video-buttons .is-primary { border-color: #f0f0ed; background: #f0f0ed; color: #080808; }
+.video-buttons .is-primary:hover { background: #fff; }
+@media (max-width: 759px) { .video-export { padding: 4px 18px 20px; } }

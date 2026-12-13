@@ -7,7 +7,8 @@ export const EPISODE_STORAGE_KEY = "signal-archive-v11-episode";
 
 export type Mode = "episode" | "dialogue";
 export type AssetKind = "background" | "sprite" | "portrait";
-export type AssetElement = HTMLImageElement | HTMLVideoElement;
+/** Canvases stand in for animated GIFs while a video is being drawn. */
+export type AssetElement = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement;
 export type AssetMap = ReadonlyMap<string, AssetElement>;
 
 export function isDynamicAsset(element: AssetElement | undefined) {
@@ -17,6 +18,7 @@ export function isDynamicAsset(element: AssetElement | undefined) {
 export function assetElementSize(element: AssetElement) {
   return element instanceof HTMLVideoElement
     ? { width: element.videoWidth, height: element.videoHeight }
+    : element instanceof HTMLCanvasElement ? { width: element.width, height: element.height }
     : { width: element.naturalWidth, height: element.naturalHeight };
 }
 
@@ -81,6 +83,20 @@ export type DialogueComponent = ToggleComponent & {
   size: number;
   y: number;
   charactersPerSecond: number;
+  /** Silence before the first line, in seconds. */
+  pause: number;
+  /** Continue to the next line without waiting for a click. */
+  auto: boolean;
+};
+
+export type DialogueLine = {
+  id: string;
+  speaker: string;
+  text: string;
+  pause: number;
+  auto: boolean;
+  /** Asset changes that stay until a later line replaces them; null hides. */
+  looks: Record<string, string | null>;
 };
 
 export type SnowComponent = ToggleComponent & {
@@ -104,6 +120,8 @@ export type Scene = {
   dialogue: DialogueComponent;
   menu: ToggleComponent;
   snow: SnowComponent;
+  /** Lines after the first. See getLines/setLines in script.ts. */
+  lines: DialogueLine[];
 };
 
 export type SceneComponentKey = "background" | "date" | "sprites" | "portrait" | "nameplate" | "dialogue" | "menu" | "snow";
@@ -115,10 +133,11 @@ export type StoryProject = {
   updatedAt: number;
   scenes: Scene[];
   workspace?: {
-    draftScene: Scene;
-    episode: EpisodeState;
     activeSceneId: string;
-    mode: Mode;
+    /** Only in older works, where unfinished pages were kept outside the sequence. */
+    draftScene?: Scene;
+    episode?: EpisodeState;
+    mode?: Mode;
   };
 };
 
@@ -192,11 +211,33 @@ export function createScene(index = 1): Scene {
       size: 24,
       y: 520,
       charactersPerSecond: 28,
+      pause: 0,
+      auto: false,
     },
     menu: { enabled: true },
     snow: { enabled: false, density: 36, speed: 35, size: 5, drift: 24, color: "#ffffff" },
+    lines: [],
   };
 }
+
+/** An unwritten scene: what a new work starts with. */
+export function createBlankScene(index = 1): Scene {
+  const scene = createScene(index);
+  return { ...scene, dialogue: { ...scene.dialogue, text: "" } };
+}
+
+export const isAutoLabel = (label: string) => /^场景 \d+( 副本)*$/.test(label);
+
+/** True while nobody has put anything of their own into the scene. */
+export function isBlankScene(scene: Scene): boolean {
+  if (scene.entryType === "episode" || !isAutoLabel(scene.label)) return false;
+  const blank = createScene();
+  const text = scene.dialogue.text.trim() === "" ? blank.dialogue.text : scene.dialogue.text;
+  return JSON.stringify(normalizeScene({ ...scene, id: blank.id, label: blank.label, dialogue: { ...scene.dialogue, text } }))
+    === JSON.stringify(normalizeScene(blank));
+}
+
+export const episodeLabel = (episode: EpisodeState) => `[EP ${episode.episode || "?"}] ${episode.title || "未命名章节"}`;
 
 export function createEpisodeEntry(episode: EpisodeState, index = 1): Scene {
   const entry = createScene(index);
@@ -205,7 +246,7 @@ export function createEpisodeEntry(episode: EpisodeState, index = 1): Scene {
     id: makeId("episode"),
     entryType: "episode",
     episode: { ...episode },
-    label: `[EP ${episode.episode || "?"}] ${episode.title || "未命名章节"}`,
+    label: episodeLabel(episode),
     background: { ...entry.background, enabled: false },
     date: { ...entry.date, enabled: false },
     dialogue: { ...entry.dialogue, enabled: false },
@@ -269,6 +310,15 @@ export function normalizeScene(scene: Partial<Scene> | null | undefined, index =
     dialogue: { ...defaults.dialogue, ...source.dialogue },
     menu: { ...defaults.menu, ...source.menu },
     snow: { ...defaults.snow, ...source.snow },
+    lines: (Array.isArray(source.lines) ? source.lines : []).map((line) => ({
+      ...line,
+      id: line.id || makeId("line"),
+      speaker: line.speaker ?? "",
+      text: line.text ?? "",
+      pause: line.pause ?? 0,
+      auto: line.auto ?? false,
+      looks: line.looks ?? {},
+    })),
   };
 }
 
@@ -283,35 +333,53 @@ export function setComponentEnabled(scene: Scene, component: SceneComponentKey, 
   };
 }
 
+/**
+ * Always returns at least one entry. Older works kept an unfinished title and an
+ * unfinished scene beside the sequence; whatever was in them joins the end.
+ */
 export function normalizeProject(project: StoryProject): StoryProject {
   const defaults = createProject();
-  const scenes = Array.isArray(project?.scenes) && project.scenes.length > 0
-    ? project.scenes.map((scene, index) => normalizeScene(scene, index + 1))
-    : defaults.scenes;
+  const scenes = (Array.isArray(project?.scenes) ? project.scenes : []).map((scene, index) => normalizeScene(scene, index + 1));
+  const { episode, draftScene, mode } = project?.workspace ?? {};
+  let activeSceneId = project?.workspace?.activeSceneId ?? "";
+  if (episode) {
+    const draft = createEpisodeEntry({ ...DEFAULT_EPISODE, ...episode });
+    const same = (other?: EpisodeState) => other !== undefined && (Object.keys(DEFAULT_EPISODE) as (keyof EpisodeState)[]).every((key) => other[key] === draft.episode![key]);
+    if (!same(DEFAULT_EPISODE) && !scenes.some((scene) => same(scene.episode))) {
+      scenes.push(draft);
+      if (mode === "episode") activeSceneId = draft.id;
+    }
+  }
+  if (draftScene) {
+    const draft = normalizeScene(draftScene, scenes.length + 1);
+    if (!isBlankScene(draft) && !scenes.some((scene) => scene.id === draft.id)) scenes.push(draft);
+  }
+  if (scenes.length === 0) scenes.push(createBlankScene());
   return {
     version: 1,
     id: "active-project",
     title: project?.title ?? defaults.title,
     updatedAt: project?.updatedAt ?? defaults.updatedAt,
     scenes,
-    workspace: project?.workspace ? {
-      draftScene: normalizeScene(project.workspace.draftScene),
-      episode: { ...DEFAULT_EPISODE, ...project.workspace.episode },
-      activeSceneId: project.workspace.activeSceneId,
-      mode: project.workspace.mode === "dialogue" ? "dialogue" : "episode",
-    } : undefined,
+    workspace: { activeSceneId: scenes.some((scene) => scene.id === activeSceneId) ? activeSceneId : scenes[0].id },
   };
 }
 
 export function cloneScene(scene: Scene, index: number): Scene {
   const cloned = structuredClone(scene);
+  const spriteIds = new Map(cloned.sprites.items.map((sprite) => [sprite.id, makeId("sprite")]));
   return {
     ...cloned,
     id: makeId("scene"),
     label: `${scene.label || `场景 ${index}`} 副本`,
     sprites: {
       ...cloned.sprites,
-      items: cloned.sprites.items.map((sprite) => ({ ...sprite, id: makeId("sprite") })),
+      items: cloned.sprites.items.map((sprite) => ({ ...sprite, id: spriteIds.get(sprite.id)! })),
     },
+    lines: cloned.lines.map((line) => ({
+      ...line,
+      id: makeId("line"),
+      looks: Object.fromEntries(Object.entries(line.looks).map(([key, value]) => [spriteIds.get(key) ?? key, value])),
+    })),
   };
 }

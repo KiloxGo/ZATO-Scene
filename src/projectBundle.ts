@@ -38,12 +38,13 @@ function dataUrlToBlob(dataUrl: string) {
 
 export function referencedAssetIds(project: StoryProject) {
   const ids = new Set<string>();
-  [...project.scenes, ...(project.workspace ? [project.workspace.draftScene] : [])].forEach((scene) => {
+  [...project.scenes, ...(project.workspace?.draftScene ? [project.workspace.draftScene] : [])].forEach((scene) => {
     if (scene.background.assetId) ids.add(scene.background.assetId);
     scene.sprites.items.forEach((sprite) => {
       if (sprite.assetId) ids.add(sprite.assetId);
     });
     if (scene.portrait.assetId) ids.add(scene.portrait.assetId);
+    scene.lines.forEach((line) => Object.values(line.looks).forEach((id) => { if (id) ids.add(id); }));
   });
   return ids;
 }
@@ -75,8 +76,9 @@ export function parseProjectBundle(source: string) {
   validateFields(bundle.project, { title: "", updatedAt: 0 }, "作品");
   for (const scene of bundle.project.scenes) validateScene(scene);
   if (bundle.project.workspace) {
-    validateScene(bundle.project.workspace.draftScene);
-    validateEpisode(bundle.project.workspace.episode);
+    const { draftScene, episode } = bundle.project.workspace;
+    if (draftScene) validateScene(draftScene);
+    if (episode) validateEpisode(episode);
   }
   const ids = new Set<string>();
   bundle.assets.forEach((asset) => {
@@ -114,6 +116,12 @@ function validateScene(scene: unknown) {
   validateFields(scene, createScene(), "场景");
   const value = scene as ReturnType<typeof createScene>;
   if (value.sprites?.items) value.sprites.items.forEach((sprite) => validateFields(sprite, createSpriteInstance(), "立绘"));
+  if (value.lines) value.lines.forEach((line) => {
+    validateFields(line, { id: "", speaker: "", text: "", pause: 0, auto: false, looks: {} }, "台词");
+    range(line.pause, 0, 10, "台词停顿");
+    if (Object.values(line.looks ?? {}).some((id) => id !== null && typeof id !== "string")) throw new Error("台词的表情格式错误");
+  });
+  if (value.dialogue) range(value.dialogue.pause, 0, 10, "台词停顿");
   if (value.episode) validateEpisode(value.episode);
   if (value.snow) range(value.snow.density, 0, 100, "飘雪密度");
   if (value.background?.processing?.palette && !Object.hasOwn(PALETTES, value.background.processing.palette)) throw new Error("工程色彩预设无效");

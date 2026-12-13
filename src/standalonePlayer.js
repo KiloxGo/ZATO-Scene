@@ -24,6 +24,9 @@ export function startStandalonePlayer(data, painting, textLayout) {
   let forcedComplete = false;
   let ready = false;
   let ended = false;
+  let completedAt = 0;
+  /** @type {import('./standaloneExport').StandaloneScene | undefined} */
+  let shown;
   /** @type {HTMLImageElement | undefined} */
   let base;
   /** @type {HTMLImageElement | undefined} */
@@ -41,6 +44,7 @@ export function startStandalonePlayer(data, painting, textLayout) {
   }
 
   function hideMedia() {
+    shown = undefined;
     media.pause();
     media.removeAttribute('src');
     media.load();
@@ -66,11 +70,16 @@ export function startStandalonePlayer(data, painting, textLayout) {
     }
   }
 
-  /** @param {string | undefined} source */
-  async function loadImage(source) {
-    if (!source) return undefined;
+  /**
+   * @param {number | undefined} id
+   * @param {number | undefined} currentId
+   * @param {HTMLImageElement | undefined} current
+   */
+  async function loadImage(id, currentId, current) {
+    if (id === undefined) return undefined;
+    if (id === currentId && current) return current;
     const image = new Image();
-    image.src = source;
+    image.src = data.images[id];
     await image.decode();
     return image;
   }
@@ -84,27 +93,35 @@ export function startStandalonePlayer(data, painting, textLayout) {
     const currentRevision = ++revision;
     ready = false;
     cancelAnimationFrame(frame);
-    hideMedia();
+    const scene = data.scenes[index];
+    const previous = shown;
+    // Consecutive lines keep the picture on stage, and a moving background
+    // keeps running, so only a change of picture is ever visible.
+    const sameMedia = previous !== undefined && previous.mediaId !== undefined && previous.mediaId === scene?.mediaId;
+    if (!sameMedia) hideMedia();
     text.textContent = '';
     ctx.setTransform(canvas.width / data.stage.width, 0, 0, canvas.height / data.stage.height, 0, 0);
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, data.stage.width, data.stage.height);
-    const scene = data.scenes[index];
+    if (!previous) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, data.stage.width, data.stage.height);
+    }
     if (!scene) { finish(); return; }
     textLayout.layoutPlaybackText(text, scene);
-    status.textContent = '正在载入场景…';
+    const loading = setTimeout(() => { if (currentRevision === revision) status.textContent = '正在载入场景…'; }, 250);
     try {
-      const images = await Promise.all([loadImage(scene.frame), loadImage(scene.foreground), document.fonts.ready]);
+      const images = await Promise.all([loadImage(scene.frame, previous?.frame, base), loadImage(scene.foreground, previous?.foreground, foreground), document.fonts.ready]);
       if (currentRevision !== revision) return;
       [base, foreground] = images;
+      shown = scene;
       if (scene.dynamicBackground && scene.mediaId && data.mediaSources[scene.mediaId]) {
         const element = scene.mediaType?.startsWith('video/') ? media : mediaImage;
-        element.src = data.mediaSources[scene.mediaId];
+        if (!sameMedia) element.src = data.mediaSources[scene.mediaId];
         element.style.display = 'block';
         placeMedia(scene);
         if (element === media && !document.hidden) void media.play().catch(() => {});
       }
       startedAt = 0;
+      completedAt = 0;
       visible = 0;
       forcedComplete = false;
       ready = true;
@@ -112,7 +129,7 @@ export function startStandalonePlayer(data, painting, textLayout) {
       requestDraw();
     } catch {
       if (currentRevision === revision) status.textContent = '场景载入失败，请重新打开文件。';
-    }
+    } finally { clearTimeout(loading); }
   }
 
   function finish() {
@@ -148,7 +165,7 @@ export function startStandalonePlayer(data, painting, textLayout) {
     const scene = data.scenes[index];
     const elapsed = now - startedAt;
     const total = scene.dialogue.enabled ? Array.from(scene.dialogue.text).length : 0;
-    visible = forcedComplete ? total : Math.min(total, Math.floor(elapsed / 1000 * scene.dialogue.charactersPerSecond));
+    visible = forcedComplete ? total : Math.min(total, Math.floor(Math.max(0, elapsed / 1000 - scene.dialogue.pause) * scene.dialogue.charactersPerSecond));
     ctx.clearRect(0, 0, data.stage.width, data.stage.height);
     // Animated GIFs remain DOM images beneath the transparent canvas. Video is
     // composited with the same crop math as the live canvas renderer.
@@ -178,8 +195,12 @@ export function startStandalonePlayer(data, painting, textLayout) {
       if (foreground) ctx.drawImage(foreground, 0, 0, data.stage.width, data.stage.height);
       painting.drawBottomMenu(ctx, scene);
       textLayout.updatePlaybackText(text, scene.dialogue.text, visible);
+      if (scene.dialogue.enabled && scene.dialogue.auto && visible >= total) {
+        if (completedAt === 0) completedAt = now;
+        if (now - completedAt >= 900) { nextScene(); return; }
+      }
     }
-    if (scene.entryType === 'episode' || scene.dynamicBackground || scene.snow.enabled || visible < total) {
+    if (scene.entryType === 'episode' || scene.dynamicBackground || scene.snow.enabled || visible < total || (scene.dialogue.enabled && scene.dialogue.auto)) {
       frame = requestAnimationFrame(draw);
     }
   }

@@ -20,7 +20,7 @@ export function Modal({ title, children, onClose, className = "" }: {
     };
   }, []);
   return (
-    <dialog ref={ref} className={`editor-modal ${className}`} aria-labelledby={id} onCancel={onClose}>
+    <dialog ref={ref} className={`editor-modal ${className}`} aria-labelledby={id} onCancel={(event) => { event.preventDefault(); onClose(); }}>
       <header className="modal-header">
         <h2 id={id}>{title}</h2>
         <button type="button" onClick={onClose} aria-label={`关闭${title}`}>关闭 <span aria-hidden="true">×</span></button>

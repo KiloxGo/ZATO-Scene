@@ -1,22 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EPISODE_TRANSITION_DURATION, episodeTitleOpacity } from "./episodeTransition";
 import type { AssetMap, StoryProject } from "./model";
 import { PLAYBACK_SCALE, STAGE, isDynamicAsset } from "./model";
 import { renderEpisode, renderScene } from "./renderer";
 import { sceneAssetIds } from "./assetLibrary";
 import { layoutPlaybackText, updatePlaybackText } from "./playbackText.js";
+import { expandScenes } from "./script";
+import { AUTO_HOLD_MS } from "./videoTimeline";
 import "./playback.css";
 
 type StoryPlayerProps = {
   project: StoryProject;
+  /** Flat scene id to begin from; the whole work plays when omitted. */
+  startId?: string;
   assets: AssetMap;
   onClose: () => void;
   loadAssets: (ids: Iterable<string>) => Promise<AssetMap>;
 };
 
-export function StoryPlayer({ project, assets, onClose, loadAssets }: StoryPlayerProps) {
-  const { title, scenes } = project;
-  const [sceneIndex, setSceneIndex] = useState(0);
+export function StoryPlayer({ project, startId, assets, onClose, loadAssets }: StoryPlayerProps) {
+  const { title } = project;
+  const scenes = useMemo(() => expandScenes(project.scenes), [project.scenes]);
+  const [sceneIndex, setSceneIndex] = useState(() => Math.max(0, scenes.findIndex((entry) => entry.id === startId)));
   const [forcedComplete, setForcedComplete] = useState(false);
   const [ended, setEnded] = useState(false);
   const [readySceneId, setReadySceneId] = useState("");
@@ -27,6 +32,7 @@ export function StoryPlayer({ project, assets, onClose, loadAssets }: StoryPlaye
   const startedAtRef = useRef(0);
   const visibleRef = useRef(0);
   const transitionCompleteRef = useRef(false);
+  const completedAtRef = useRef(0);
   const scene = scenes[sceneIndex];
 
   useEffect(() => {
@@ -40,21 +46,25 @@ export function StoryPlayer({ project, assets, onClose, loadAssets }: StoryPlaye
   useEffect(() => {
     let cancelled = false;
     void loadAssets(sceneAssetIds(scene)).then(() => {
-      if (!cancelled) { startedAtRef.current = 0; setReadySceneId(scene.id); setLoadError(""); }
+      if (cancelled) return;
+      startedAtRef.current = 0; setReadySceneId(scene.id); setLoadError("");
+      const next = scenes[sceneIndex + 1];
+      if (next) void loadAssets(sceneAssetIds(next)).catch(() => undefined);
     }).catch((error: Error) => { if (!cancelled) setLoadError(error.message); });
     return () => { cancelled = true; };
-  }, [scene, loadAssets]);
+  }, [scene, scenes, sceneIndex, loadAssets]);
 
+  const backgroundId = scene.background.enabled ? scene.background.assetId : undefined;
   useEffect(() => {
     const sync = () => assets.forEach((element, id) => {
       if (!(element instanceof HTMLVideoElement)) return;
-      if (!ended && !document.hidden && scene.background.enabled && id === scene.background.assetId) void element.play().catch(() => undefined);
+      if (!ended && !document.hidden && id === backgroundId) void element.play().catch(() => undefined);
       else element.pause();
     });
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => { document.removeEventListener("visibilitychange", sync); assets.forEach((element) => { if (element instanceof HTMLVideoElement) element.pause(); }); };
-  }, [scene, assets, ended]);
+  }, [backgroundId, assets, ended]);
 
   const moveToNextScene = useCallback(() => {
     startedAtRef.current = 0;
@@ -69,6 +79,7 @@ export function StoryPlayer({ project, assets, onClose, loadAssets }: StoryPlaye
 
   useEffect(() => {
     transitionCompleteRef.current = false;
+    completedAtRef.current = 0;
   }, [sceneIndex]);
 
   useEffect(() => {
@@ -100,7 +111,7 @@ export function StoryPlayer({ project, assets, onClose, loadAssets }: StoryPlaye
           }
         } else {
           const total = scene.dialogue.enabled ? Array.from(scene.dialogue.text).length : 0;
-          const elapsed = (time - startedAtRef.current) / 1000;
+          const elapsed = Math.max(0, (time - startedAtRef.current) / 1000 - scene.dialogue.pause);
           visibleRef.current = forcedComplete
             ? total
             : Math.min(total, Math.floor(elapsed * scene.dialogue.charactersPerSecond));
@@ -109,10 +120,18 @@ export function StoryPlayer({ project, assets, onClose, loadAssets }: StoryPlaye
             painted = true;
           }
           if (textRef.current) updatePlaybackText(textRef.current, scene.dialogue.text, visibleRef.current);
+          if (scene.dialogue.enabled && scene.dialogue.auto && visibleRef.current >= total) {
+            if (completedAtRef.current === 0) completedAtRef.current = time;
+            if (time - completedAtRef.current >= AUTO_HOLD_MS && !transitionCompleteRef.current) {
+              transitionCompleteRef.current = true;
+              moveToNextScene();
+              return;
+            }
+          }
         }
       }
       const total = scene.dialogue.enabled ? Array.from(scene.dialogue.text).length : 0;
-      if (scene.entryType === "episode" || dynamic || visibleRef.current < total) frame = requestAnimationFrame(draw);
+      if (scene.entryType === "episode" || dynamic || visibleRef.current < total || (scene.dialogue.enabled && scene.dialogue.auto)) frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
@@ -159,6 +178,7 @@ export function StoryPlayer({ project, assets, onClose, loadAssets }: StoryPlaye
     startedAtRef.current = 0;
     visibleRef.current = 0;
     transitionCompleteRef.current = false;
+    completedAtRef.current = 0;
   };
 
   return (

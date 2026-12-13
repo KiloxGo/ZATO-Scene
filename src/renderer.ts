@@ -1,6 +1,7 @@
 import { drawCover, processBackground } from "./imageProcessing";
 import { drawBottomMenu, drawSnow } from "./playbackPainting.js";
 import { BG_FRAME, STAGE, assetElementSize, isDynamicAsset } from "./model";
+import { spriteCenterX, spriteRect } from "./spriteGeometry";
 import type { AssetElement, AssetMap, EpisodeState, Scene } from "./model";
 
 const TITLE_X_SCALE = 0.87;
@@ -186,35 +187,34 @@ function drawContain(
   ctx.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
 }
 
-function drawSprite(ctx: CanvasRenderingContext2D, component: Scene["sprites"]["items"][number], assets: AssetMap) {
+const BOX = { x: 150, width: 980 };
+
+function drawSprite(ctx: CanvasRenderingContext2D, component: Scene["sprites"]["items"][number], assets: AssetMap, floor?: number) {
   if (!component.visible || !component.assetId) return;
   const image = assets.get(component.assetId);
   if (!image) return;
-  // Original standing sprites are authored on a 720 px-high transparent
-  // canvas, so 100% maps one-to-one to the stage height.
-  const source = assetElementSize(image);
-  const targetHeight = STAGE.height * (component.scale / 100);
-  const scale = targetHeight / source.height;
-  const width = source.width * scale;
-  const anchors = { left: STAGE.width * 0.34, center: STAGE.width * 0.5, right: STAGE.width * 0.66 };
-  const centerX = anchors[component.position] + component.offsetX;
-  // Original sprites stand on the stage floor. The dialogue box is painted
-  // afterwards and masks their lower body instead of pushing them upward.
-  const bottom = STAGE.height;
-  const x = centerX - width / 2;
-  const y = bottom - targetHeight + component.offsetY;
+  const { x, y, width, height } = spriteRect(component, image);
+  const centerX = spriteCenterX(component);
   ctx.save();
+  if (floor !== undefined && centerX >= BOX.x && centerX <= BOX.x + BOX.width) {
+    ctx.beginPath();
+    ctx.rect(0, 0, STAGE.width, floor);
+    ctx.clip();
+  }
   if (component.flipX) {
     ctx.translate(centerX * 2, 0);
     ctx.scale(-1, 1);
   }
-  ctx.drawImage(image, x, y, width, targetHeight);
+  ctx.drawImage(image, x, y, width, height);
   ctx.restore();
 }
 
 function drawSprites(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetMap) {
   if (!scene.sprites.enabled) return;
-  scene.sprites.items.forEach((component) => drawSprite(ctx, component, assets));
+  // Somebody standing behind the box must not show again beside it, on the black
+  // around the picture. A full-screen picture has no such border.
+  const floor = scene.dialogue.enabled && scene.background.layout === "framed" ? scene.dialogue.y : undefined;
+  scene.sprites.items.forEach((component) => drawSprite(ctx, component, assets, floor));
 }
 
 function drawDialogueText(ctx: CanvasRenderingContext2D, scene: Scene, visibleCharacters: number) {
@@ -245,9 +245,9 @@ function drawDialogueText(ctx: CanvasRenderingContext2D, scene: Scene, visibleCh
 
 function drawDialogue(ctx: CanvasRenderingContext2D, scene: Scene, assets: AssetMap, visibleCharacters: number) {
   if (!scene.dialogue.enabled) return;
-  const boxX = 150;
+  const boxX = BOX.x;
   const boxY = scene.dialogue.y;
-  const boxWidth = 980;
+  const boxWidth = BOX.width;
   ctx.fillStyle = "#000";
   ctx.fillRect(boxX, boxY, boxWidth, STAGE.height - boxY);
   ctx.strokeStyle = "rgba(205,205,205,.72)";

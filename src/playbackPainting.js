@@ -15,7 +15,7 @@ function seeded(seed) {
 
 /**
  * @param {CanvasRenderingContext2D} ctx
- * @param {HTMLImageElement | HTMLVideoElement} image
+ * @param {HTMLImageElement | HTMLVideoElement | HTMLCanvasElement} image
  * @param {number} x
  * @param {number} y
  * @param {number} width
@@ -23,8 +23,8 @@ function seeded(seed) {
  * @param {Pick<import('./model').ProcessingSettings, 'zoom' | 'cropX' | 'cropY'>} settings
  */
 export function drawCover(ctx, image, x, y, width, height, settings) {
-  const sourceWidth = image instanceof HTMLVideoElement ? image.videoWidth : image.naturalWidth;
-  const sourceHeight = image instanceof HTMLVideoElement ? image.videoHeight : image.naturalHeight;
+  const sourceWidth = image instanceof HTMLVideoElement ? image.videoWidth : image instanceof HTMLCanvasElement ? image.width : image.naturalWidth;
+  const sourceHeight = image instanceof HTMLVideoElement ? image.videoHeight : image instanceof HTMLCanvasElement ? image.height : image.naturalHeight;
   if (!sourceWidth || !sourceHeight) return;
   const scale = Math.max(width / sourceWidth, height / sourceHeight) * settings.zoom / 100;
   const drawWidth = sourceWidth * scale;

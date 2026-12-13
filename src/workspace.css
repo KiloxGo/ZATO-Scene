@@ -1,0 +1,151 @@
+/* The picture comes first, the script beside it, and one tray under the picture
+   for whatever is selected. Wide windows fit on one screen without page
+   scrolling; on phones and upright tablets the stage stays pinned at the top,
+   the script scrolls below it and the tray stays within reach of the thumb. */
+:root { --script-w: clamp(340px, 31vw, 520px); --tray-h: 196px; --outer-x: 24px; }
+
+.work-title { flex: 0 1 280px; min-width: 60px; padding: 8px 4px; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: none; font-size: 1rem; text-overflow: ellipsis; }
+.work-title:hover { border-bottom-color: #55554d; }
+.work-title:focus { border-bottom-color: #ededeb; outline: none; }
+.toolbar-actions .play-work { display: flex; align-items: center; gap: 12px; margin-left: 8px; padding-inline: 14px; border: 1px solid #55554d; font-size: .9375rem; white-space: nowrap; }
+.toolbar-actions .play-work b { font-size: .75rem; font-weight: 400; }
+.toolbar-actions .export-trigger { white-space: nowrap; }
+
+.canvas-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; outline: 1px solid #33332f; background: #000; }
+.canvas-frame canvas { display: block; width: 100%; height: 100%; }
+
+/* Controls on the picture stay invisible until the pointer or focus finds them. */
+.stage-sprite, .stage-dialogue, .stage-portrait, .stage-part { position: absolute; padding: 0; border: 1px solid transparent; border-radius: 0; background: none; }
+.canvas-frame .stage-sprite:focus-visible, .canvas-frame .stage-portrait:focus-visible, .canvas-frame .stage-part:focus-visible { outline: 1px solid #f0f0ed; outline-offset: -1px; }
+.stage-sprite { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.stage-dialogue { cursor: text; }
+.stage-scale { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; cursor: ns-resize; touch-action: none; opacity: 0; }
+.stage-scale::after { position: absolute; inset: 11px; border: 1px solid #f0f0ed; background: #000; content: ""; }
+.stage-sprite.is-active ~ .stage-scale, .is-adjusting .stage-scale { opacity: 1; }
+@media (hover: hover) {
+  .stage-sprite:hover, .stage-portrait:hover, .stage-part:hover { border-color: rgba(240, 240, 237, .5); }
+}
+.stage-sprite.is-active, .stage-part.is-active { border-color: rgba(240, 240, 237, .85); }
+.is-adjusting, .is-adjusting .stage-sprite { cursor: grabbing; }
+.stage-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: #f0f0ed; pointer-events: none; }
+
+/* Once someone stands on stage, the background prompt steps out of the way. */
+.empty-picker.is-aside { top: 17%; left: 12.5%; width: min(190px, 30%); height: clamp(36px, 9%, 48px); transform: none; }
+.empty-picker.is-aside .empty-picker-file { font-size: .875rem; }
+
+/* One tray, always in the same place and the same height. */
+.tray { display: flex; min-width: 0; flex-direction: column; overflow: hidden; }
+.tray-head { display: flex; flex: none; align-items: center; gap: 4px 14px; min-height: 40px; }
+.tray-head h2 { margin: 0; font-size: 1.0625rem; font-weight: 400; white-space: nowrap; }
+.tray-head p { min-width: 0; margin: 0; overflow: hidden; color: var(--ui-muted); font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.tray-actions { display: flex; min-width: 0; align-items: center; gap: 2px; margin-left: auto; }
+.tray-actions > button, .tray-done { min-height: 36px; padding: 4px 8px; color: #c9c9bd; font-size: .8125rem; white-space: nowrap; }
+.tray-actions > button:hover:not(:disabled), .tray-done:hover { color: #fff; background: #1a1a18; }
+.tray-done { margin-left: -12px; color: #f0f0ed; }
+.tray-actions > button[aria-pressed=true] { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
+.tray-actions select { min-height: 36px; max-width: 11em; padding: 4px; border: 0; border-bottom: 1px solid #55554d; border-radius: 0; background: #030303; color: #d4d4ca; font: .8125rem var(--serif); }
+.tray-actions .segmented-control { margin: 0 8px 0 0; }
+.tray-actions .segmented-control button { min-height: 34px; padding: 4px 10px; font-size: .8125rem; white-space: nowrap; }
+
+.tray-strip { display: flex; min-height: 0; flex: 1; gap: 8px; padding: 8px 0 6px; overflow-x: auto; overflow-y: hidden; scrollbar-color: #565654 transparent; scrollbar-width: thin; }
+.tray-card { position: relative; display: grid; flex: none; width: 96px; height: 104px; padding: 0; place-items: center; overflow: hidden; border: 1px solid #2d2d2a; background: #0b0b0a; color: #c9c9bd; font-size: .8125rem; }
+.tray-card:hover:not(:disabled) { border-color: #a4a49a; color: #fff; }
+.tray-card[aria-pressed=true] { border-color: #f0f0ed; box-shadow: inset 0 0 0 1px #f0f0ed; color: #fff; }
+.tray-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tray-card[aria-pressed=true] img { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+.tray-card > span { position: relative; display: grid; gap: 5px; max-width: 100%; padding: 4px 6px; overflow: hidden; text-align: center; text-overflow: ellipsis; }
+.tray-card > span small { overflow: hidden; color: var(--ui-muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+.tray-card img + span { position: absolute; inset: auto 0 0; display: block; padding: 18px 6px 5px; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); color: #f0f0ed; font-size: .75rem; text-align: left; white-space: nowrap; }
+/* Original sprites share one 450 x 720 pose frame, so one crop finds every face. */
+.tray-card img + span small { display: block; color: #a4a49a; }
+.tray-card.is-face img, .script-mark.is-face img { object-fit: cover; object-position: 50% 0; transform: scale(1.9); transform-origin: 46% 15%; }
+.tray-card.is-view { width: 184px; }
+.tray-card.is-view img { object-fit: cover; }
+/* Catalogue files keep the game's empty margins; show only the picture inside. */
+.tray-card.is-original img { transform: scale(1.64) translateY(8.6%); }
+.tray-card.is-add { border-style: dashed; border-color: #4a4a44; background: none; }
+.tray-card.is-dim img { opacity: .35; }
+.tray-card.is-tone { align-content: center; gap: 14px; padding: 0 10px; }
+.tray-card.is-tone i { display: flex; width: 100%; height: 26px; } .tray-card.is-tone b { flex: 1; }
+
+.tray-grid { display: grid; min-height: 0; flex: 1; align-content: start; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 2px 24px; padding: 6px 8px 8px 0; overflow-y: auto; scrollbar-color: #565654 transparent; scrollbar-width: thin; }
+.tray-grid .setting-slider { margin: 0; grid-template-columns: 58px minmax(36px, 1fr) 62px 24px; gap: 6px; }
+.tray-grid .slider-number input { width: 34px; }
+.tray-grid .setting-slider > label { white-space: nowrap; }
+.tray-choice, .tray-field { display: grid; min-height: 38px; grid-template-columns: minmax(62px, .55fr) minmax(0, 1fr); align-items: center; gap: 8px; color: #bcbcb8; font-size: .875rem; }
+.tray-choice .segmented-control { margin: 0; }
+.tray-choice .segmented-control button { min-height: 32px; padding: 3px 6px; font-size: .8125rem; white-space: nowrap; }
+.tray-field input { min-width: 0; width: 100%; padding: 5px 2px; border: 0; border-bottom: 1px solid #55554d; border-radius: 0; background: none; color: #ededeb; font-size: 1rem; }
+.tray-field input[type=color] { width: 56px; height: 28px; padding: 0; border: 1px solid #55554d; }
+.tray-note { margin: 0; align-self: center; color: var(--ui-muted); font-size: .8125rem; line-height: 1.6; }
+.tray-remove { justify-self: start; min-height: 38px; padding: 0; color: #c9c9bd; font-size: .8125rem; text-decoration: underline; text-underline-offset: 4px; }
+
+.script-pane { scrollbar-color: #45453f transparent; scrollbar-width: thin; }
+.site-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 48px 8px 8px; opacity: .7; }
+.site-corner-logo { display: block; width: 124px; height: auto; }
+
+.places-modal { width: min(980px, calc(100vw - 40px)); }
+.places-modal .asset-sources { padding: 20px 28px; }
+.places-modal .asset-shelf { max-height: min(56dvh, 560px); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.places-modal .asset-shelf img { height: auto; aspect-ratio: 16 / 9; }
+.modal-footnote button { padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 1200px), (min-width: 760px) and (orientation: landscape) {
+  .game-shell { display: flex; height: 100dvh; min-height: 540px; flex-direction: column; }
+  .editor-toolbar { flex: none; min-height: 60px; padding-block: 6px; }
+  .editor-workspace { display: contents; }
+  .editor-workspace:disabled .game-layout { opacity: .6; }
+  .game-layout { display: grid; min-height: 0; flex: 1; grid-template-columns: minmax(0, 1fr) var(--script-w); padding-left: var(--outer-x); }
+  .preview-area { display: grid; min-width: 0; min-height: 0; grid-template-rows: minmax(0, 1fr) var(--tray-h); padding-right: 24px; }
+  .stage-slot { display: grid; min-height: 0; margin-top: 16px; place-items: center; container-type: size; }
+  .canvas-frame { width: min(100cqw, 100cqh * 16 / 9); }
+  .tray { padding: 8px 0; }
+  .script-pane { min-height: 0; overflow-y: auto; padding: 14px 18px 12px 6px; border-left: 1px solid #262623; }
+  .script-editor { min-height: calc(100% - 100px); }
+}
+@media (min-width: 760px) and (max-height: 760px) { :root { --tray-h: 176px; } .tray-card { height: 88px; } .tray-card.is-view { width: 164px; } .tray-card.is-face { width: 84px; } }
+@media (min-width: 760px) and (max-width: 1199px) {
+  :root { --outer-x: 16px; }
+  .editor-toolbar { gap: 14px; }
+  .tray-head p { display: none; }
+  .tray-actions > button { padding-inline: 6px; }
+}
+
+@media (max-width: 759px), (max-width: 1199px) and (orientation: portrait) {
+  html { scroll-padding: calc(56.25vw + 12px) 0 var(--tray-h); }
+  .editor-toolbar { position: static; }
+  .preview-area { display: contents; }
+  .stage-slot { position: sticky; z-index: 10; top: 0; background: #000; }
+  .stage-scale { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .stage-scale::after { inset: 16px; }
+  .tray { position: fixed; z-index: 30; inset: auto 0 0; max-height: 46dvh; padding: 6px 16px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid #55554d; background: #090908; }
+  .tray-strip { flex: none; }
+  .script-pane { padding: 12px 12px calc(var(--tray-h) + 24px) 4px; }
+}
+
+@media (max-width: 759px) {
+  :root { --outer-x: 16px; --tray-h: 208px; }
+  .editor-toolbar { flex-wrap: nowrap; gap: 8px; padding-right: 8px; }
+  .work-title { flex: 1 1 60px; }
+  .toolbar-actions .play-work { margin-left: 0; padding-inline: 10px; } .toolbar-actions .play-work span { display: none; }
+  .save-indicator:not(.status-error) { gap: 0; font-size: 0; }
+  .tray-head { flex-wrap: wrap; min-height: 36px; }
+  .tray-head p { flex: 1; }
+  .tray-head:not(:has(.tray-done)) p { display: none; }
+  .tray-head:has(.tray-done) .tray-actions { order: 1; width: 100%; margin-left: -8px; }
+  .tray-done { min-height: 44px; margin-left: auto; }
+  .tray-actions { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tray-actions > button, .tray-actions select { min-height: 44px; flex: none; }
+  .tray-actions select { font-size: 1rem; }
+  .tray-card { width: 72px; height: 80px; }
+  .tray-card.is-view { width: 144px; }
+  .tray-grid { grid-template-columns: minmax(0, 1fr); max-height: 30dvh; }
+  .tray-field input, .tray-grid .slider-number input { font-size: 1rem; }
+  .tray-grid .setting-slider { grid-template-columns: 64px minmax(40px, 1fr) 78px 36px; }
+  .tray-grid .slider-number input { width: 42px; }
+  .places-modal .asset-sources { padding: 14px 18px; }
+}
+/* The on-screen keyboard needs the room while a line is being typed. */
+@media (max-width: 759px) and (pointer: coarse) {
+  .game-shell:has(.script-editor :is(textarea, input):focus) .tray { display: none; }
+}

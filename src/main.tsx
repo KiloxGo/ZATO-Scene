@@ -3,7 +3,9 @@ import type { ErrorInfo, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
-import "./editorSidebar.css";
+import "./scriptEditor.css";
+import "./workspace.css";
+import "./videoExport.css";
 
 class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
