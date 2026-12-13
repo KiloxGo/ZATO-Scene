@@ -33,6 +33,7 @@ for (const [width, height] of [[1440, 900], [834, 1194], [390, 844], [320, 700]]
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     // The same scene stays usable after rotating between layouts.
     await page.setViewportSize(width < 760 ? { width: 1024, height: 768 } : { width: 390, height: 844 });
+    await expect(line).toBeVisible();
     await expect(line).toHaveValue(text);
     await expect(zoom).toHaveValue("125");
     await line.focus();

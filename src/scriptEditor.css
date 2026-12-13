@@ -5,8 +5,9 @@
 .script-nav button:hover, .script-next button:hover { color: #fff; }
 .script-nav .outline-toggle { margin-left: auto; }
 
-/* Long works: scenes outside the window cost no layout or painting. */
-.script-scene, .script-chapter { content-visibility: auto; contain-intrinsic-size: auto 320px; padding-bottom: 22px; }
+/* No content-visibility here: after a resize or rotation WebKit keeps treating
+   the scenes as off screen, and the whole script collapses to nothing. */
+.script-scene, .script-chapter { padding-bottom: 22px; }
 .script-scene > header { display: flex; align-items: center; gap: 12px; margin: 0 8px 8px; color: var(--ui-muted); font-size: .8125rem; }
 .scene-place { display: grid; flex: none; width: 48px; height: 28px; padding: 0; place-items: center; overflow: hidden; border: 1px solid #3a3a36; }
 .scene-place:hover { border-color: #a4a49a; }

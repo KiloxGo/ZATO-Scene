@@ -413,9 +413,8 @@ test("video backgrounds play only in the active workspace and player", async ({ 
   await page.getByRole("dialog").getByRole("button", { name: "可播放 HTML" }).click();
   const html = await readFile(await (await downloading).path(), "utf8");
   await page.setContent(html);
-  await page.locator("#frame").click();
-  await page.locator("#frame").click();
-  await expect(page.locator("#mediaClip")).toBeVisible();
+  // The chapter title moves on by itself. Clicking could race past the only scene.
+  await expect(page.locator("#mediaClip")).toBeVisible({ timeout: 15000 });
   await expect.poll(() => page.locator("#media").evaluate((video) => !video.paused)).toBe(true);
 });
 

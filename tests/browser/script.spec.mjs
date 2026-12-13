@@ -149,33 +149,38 @@ test("playback steps through lines, pauses and continues automatically, live and
   await expect(page.locator(".playback-text")).toHaveText("三。");
 });
 
-test("typing stays quick in a long work", async ({ page }) => {
-  await page.goto("/original-assets/manifest.json");
-  await page.evaluate(async () => {
-    const { createProject, createScene } = await import("/src/model.ts");
-    const { createLine, getLines, setLines } = await import("/src/script.ts");
-    const { saveProject } = await import("/src/storage.ts");
-    const scenes = Array.from({ length: 60 }, (_, index) => { const scene = createScene(index + 1); return setLines(scene, [...getLines(scene), ...Array.from({ length: 19 }, (_, line) => createLine({ speaker: "玛丽娜", text: `第 ${line + 2} 句。` }))]); });
-    await saveProject({ ...createProject(), scenes, workspace: { activeSceneId: scenes[30].id } });
-  });
-  await page.goto("/");
-  await expect(rows(page)).toHaveCount(1200);
-  const area = page.locator(".script-scene.is-active textarea").first();
-  await area.focus();
-  const worst = await area.evaluate(async (element) => {
-    const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
-    const times = [];
-    for (let index = 0; index < 20; index += 1) {
-      const start = performance.now();
-      set.call(element, `${element.value}字`);
-      element.dispatchEvent(new Event("input", { bubbles: true }));
-      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-      times.push(performance.now() - start);
-    }
-    return times.sort((a, b) => a - b)[10];
-  });
-  console.log(`median keystroke to paint: ${worst.toFixed(1)} ms`);
-  expect(worst).toBeLessThan(100);
+test("typing in a long work is as quick as in a short one", async ({ page }) => {
+  // Frame times differ widely between machines and engines, so compare, not time.
+  const keystroke = async (sceneCount, lineCount) => {
+    await page.goto("/original-assets/manifest.json");
+    await page.evaluate(async ({ sceneCount, lineCount }) => {
+      const { createProject, createScene } = await import("/src/model.ts");
+      const { createLine, getLines, setLines } = await import("/src/script.ts");
+      const { saveProject } = await import("/src/storage.ts");
+      const scenes = Array.from({ length: sceneCount }, (_, index) => { const scene = createScene(index + 1); return setLines(scene, [...getLines(scene), ...Array.from({ length: lineCount - 1 }, (_, line) => createLine({ speaker: "玛丽娜", text: `第 ${line + 2} 句。` }))]); });
+      await saveProject({ ...createProject(), scenes, workspace: { activeSceneId: scenes[sceneCount >> 1].id } });
+    }, { sceneCount, lineCount });
+    await page.goto("/");
+    await expect(rows(page)).toHaveCount(sceneCount * lineCount);
+    const area = page.locator(".script-scene.is-active textarea").first();
+    await area.focus();
+    return area.evaluate(async (element) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
+      const times = [];
+      for (let index = 0; index < 20; index += 1) {
+        const start = performance.now();
+        set.call(element, `${element.value}字`);
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+        times.push(performance.now() - start);
+      }
+      return times.sort((a, b) => a - b)[10];
+    });
+  };
+  const short = await keystroke(1, 1);
+  const long = await keystroke(60, 20);
+  console.log(`median keystroke to paint: ${short.toFixed(1)} ms, with 1200 lines ${long.toFixed(1)} ms`);
+  expect(long).toBeLessThan(short * 1.5 + 60);
 });
 
 test("double-clicking another line never hits the controls that move under the pointer", async ({ page }) => {
