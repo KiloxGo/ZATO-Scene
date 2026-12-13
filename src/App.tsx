@@ -135,6 +135,7 @@ export default function App() {
   const projectInputRef = useRef<HTMLInputElement>(null);
   const [uploadFromLine, setUploadFromLine] = useState(false);
   const scenesRef = useRef(scenes);
+  const addingExample = useRef(false);
   useEffect(() => { scenesRef.current = scenes; }, [scenes]);
 
   const activeIndex = Math.max(0, scenes.findIndex((scene) => scene.id === activeSceneId));
@@ -155,7 +156,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadOriginalAssets().then(setOriginalAssets).catch((error) => console.error(error));
+    let timer = 0;
+    let cancelled = false;
+    const load = (attempt: number) => loadOriginalAssets().then((assets) => { if (!cancelled) setOriginalAssets(assets); }).catch((error) => {
+      if (cancelled) return;
+      if (attempt < 4) { timer = window.setTimeout(() => void load(attempt + 1), 1000 * 2 ** (attempt - 1)); return; }
+      console.error(error);
+      setNotice("原作素材目录读取失败，暂时不能选择原作背景和人物。请检查网络后刷新页面，已写的内容不受影响。");
+    });
+    void load(1);
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, []);
 
   useEffect(() => {
@@ -505,10 +515,16 @@ export default function App() {
   };
   const addExample = async () => {
     if (!storageReady) { setNotice("请先恢复本地存储，再添加示例。"); return; }
+    if (addingExample.current) return;
+    addingExample.current = true;
+    const slow = window.setTimeout(() => setNotice("正在载入示例……"), 600);
     try {
+      // On a slow connection the catalogue may still be on its way.
+      const catalogue = await loadOriginalAssets();
       const find = async (id: string) => {
-        const asset = originalAssets.find((item) => item.id === id);
-        return asset && (await storeOriginalAsset(asset)).id;
+        const asset = catalogue.find((item) => item.id === id);
+        if (!asset) throw new Error(`Missing original asset: ${id}`);
+        return (await storeOriginalAsset(asset)).id;
       };
       const [street, calm, angry] = await Promise.all(["original:bgs/street.png", "original:sprites/marina/uniform/muneutral.png", "original:sprites/marina/uniform/muangry.png"].map(find));
       const base = createScene(scenes.length + 2);
@@ -519,12 +535,20 @@ export default function App() {
       const example = setLines(base, [
         { ...getLines(base)[0], text: "这里是你的故事起点。雪落得很慢。" },
         createLine({ speaker: "玛丽娜", text: "你又在发呆。" }),
-        createLine({ speaker: "玛丽娜", text: "我说，你到底有没有在听？", pause: 1, looks: angry ? { [marina.id]: angry } : {} }),
+        createLine({ speaker: "玛丽娜", text: "我说，你到底有没有在听？", pause: 1, looks: { [marina.id]: angry } }),
       ]);
       const title = createEpisodeEntry({ ...DEFAULT_EPISODE, episode: "1", title: "YOUR STORY" });
-      edit((current) => ({ project: { ...current.project, scenes: [...(blank ? [] : current.project.scenes), title, example] }, activeSceneId: example.id }), true);
+      edit((current) => ({ project: { ...current.project, scenes: [
+        // Something may have been written while the pictures were loading.
+        ...(current.project.scenes.length === 1 && isBlankScene(current.project.scenes[0]) ? [] : current.project.scenes), title, example] }, activeSceneId: example.id }), true);
       setLineCursor({ sceneId: example.id, index: 0 });
-    } catch (error) { setNotice(error instanceof Error ? error.message : "示例载入失败"); }
+      window.clearTimeout(slow);
+      setNotice("");
+    } catch (error) {
+      window.clearTimeout(slow);
+      console.error(error);
+      setNotice("示例载入失败，请检查网络后重试。");
+    } finally { addingExample.current = false; }
   };
   const referenced = referencedAssetIds(snapshot);
 

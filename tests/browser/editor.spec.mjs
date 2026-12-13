@@ -481,3 +481,41 @@ for (const [width, height] of [[1440, 900], [1024, 768], [834, 1194], [768, 1024
     expect(overflow).toBe(false);
   });
 }
+
+test.describe("on a slow or failing connection", () => {
+  const manifest = "**/original-assets/manifest.json";
+  const example = (page) => page.getByRole("button", { name: "先看一个示例" });
+
+  test("the example waits for its pictures and keeps what was written meanwhile", async ({ page }) => {
+    await page.route(manifest, async (route) => { await new Promise((resolve) => setTimeout(resolve, 2500)); await route.continue(); });
+    await ready(page);
+    await example(page).click();
+    await expect(page.getByText("正在载入示例……")).toBeVisible();
+    await line(page).fill("等待时写的一句。");
+    await expect(page.locator(".script-scene")).toHaveCount(2);
+    await expect(line(page).first()).toHaveValue("等待时写的一句。");
+    await expect(page.getByRole("button", { name: "画面上的玛丽娜" })).toBeVisible();
+    await expect(page.getByText("正在载入示例……")).toHaveCount(0);
+    await expect(page.locator(".save-indicator")).toHaveText("已自动保存");
+    expect((await savedProject(page)).scenes.at(-1).background.assetId).toBeTruthy();
+  });
+
+  test("a failed example says so and can be tried again", async ({ page }) => {
+    await page.route("**/original-assets/bgs/street.png", (route) => route.abort());
+    await ready(page);
+    await example(page).click();
+    await expect(page.getByText("示例载入失败，请检查网络后重试。")).toBeVisible();
+    await expect(page.locator(".script-chapter")).toHaveCount(0);
+    await page.unroute("**/original-assets/bgs/street.png");
+    await example(page).click();
+    await expect(page.locator(".script-line")).toHaveCount(3);
+    await expect(page.getByRole("button", { name: "画面上的玛丽娜" })).toBeVisible();
+  });
+
+  test("the places appear after the catalogue failed once", async ({ page }) => {
+    let failed = false;
+    await page.route(manifest, (route) => { if (failed) return route.continue(); failed = true; return route.abort(); });
+    await ready(page);
+    await expect(page.getByRole("group", { name: "选择背景" }).getByRole("button", { name: "街道", exact: true })).toBeVisible();
+  });
+});
