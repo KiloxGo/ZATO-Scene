@@ -3,7 +3,7 @@ import { cloneScene, makeId } from "./model";
 
 /** Looks are keyed by sprite id; the corner portrait uses this reserved key. */
 export const PORTRAIT_LOOK = "portrait";
-export const CAST = ["阿莎雅", "玛丽娜", "伊拉", "加林", "瓦季姆", "托夏", "列夫"];
+export const CAST = ["阿莎雅", "玛丽娜", "伊拉", "瓦季姆", "托夏", "列夫"];
 
 export function createLine(patch: Partial<DialogueLine> = {}): DialogueLine {
   return { id: makeId("line"), speaker: "", text: "", pause: 0, auto: false, looks: {}, ...patch };
@@ -93,7 +93,7 @@ export function parseScript(source: string, knownNames: Iterable<string> = []) {
   const named = rows.map((row) => row.match(/^([^：:\s]{1,16})\s*[：:]\s*(.+)$/));
   const counts = new Map<string, number>();
   named.forEach((match) => { if (match) counts.set(match[1], (counts.get(match[1]) ?? 0) + 1); });
-  const known = new Set([...CAST, ...knownNames]);
+  const known = new Set([...CAST, "加林", ...knownNames]); // Vadim goes by his surname too.
   return rows.map((row, index) => {
     const bracketed = row.match(/^[[【]([^\]】]{1,16})[\]】]\s*[：:]?\s*(.+)$/);
     if (bracketed) return { speaker: bracketed[1].trim(), text: bracketed[2] };

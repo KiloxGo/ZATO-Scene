@@ -22,9 +22,9 @@ for (const [width, height] of [[1440, 900], [834, 1194], [390, 844], [320, 700]]
     await expect(library).toHaveCount(0);
     await act("微调");
     await zoom.fill("125");
-    await act("完成");
+    await tray.getByRole("tab", { name: "这一幕" }).click();
     await act("台词框");
-    await act("完成");
+    await tray.getByRole("tab", { name: "这一幕" }).click();
     await act("背景：街道");
     await expect(places.getByRole("button", { name: "街道", pressed: true })).toBeVisible();
     await act("微调");
@@ -82,4 +82,40 @@ test("people make room, places stay put, and the margin shows who speaks", async
   for (let index = 0; index < 25; index += 1) await page.keyboard.press("Enter");
   await expect(page.locator(".script-line")).toHaveCount(27);
   await expect(page.locator(".script-line.is-active .script-tools")).toBeInViewport({ ratio: 1 });
+});
+
+test("Vadim has one name, and Asya's figure leads to her faces", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".save-indicator")).toHaveText("已自动保存");
+  const tray = page.getByRole("region", { name: "选中内容的设置" });
+  await page.keyboard.press("Escape");
+  await tray.getByRole("button", { name: "添加人物" }).click();
+  const people = page.getByRole("group", { name: "选择人物" });
+  await expect(people.getByRole("button", { name: /^瓦季姆/ })).toHaveCount(2);
+  await expect(people.getByRole("button", { name: /加林/ })).toHaveCount(0);
+  await expect(page.locator('#script-names option[value="加林"]')).toHaveCount(0);
+  await people.getByRole("button", { name: "阿莎雅", exact: true }).click();
+  await tray.getByRole("button", { name: "去头像里选表情" }).click();
+  const faces = page.getByRole("group", { name: "头像的表情" }).getByRole("button");
+  await expect(faces).toHaveCount(35);
+  await expect(faces.first()).toHaveAccessibleName("neutral");
+  await faces.first().click();
+  await expect(page.getByRole("button", { name: "画面上的头像" })).toBeVisible();
+  await page.screenshot({ path: "test-results/asya.png" });
+});
+
+test("the name of the current line can be set from the tray", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".save-indicator")).toHaveText("已自动保存");
+  const tray = page.getByRole("region", { name: "选中内容的设置" });
+  await page.getByLabel("第 1 句台词").fill("第一句。");
+  await page.getByLabel("第 1 句台词").press("Enter");
+  await tray.getByRole("tab", { name: "名字" }).click();
+  await page.getByRole("group", { name: "选择名字" }).getByRole("button", { name: "瓦季姆" }).click();
+  await expect(page.getByLabel("第 2 句说话人")).toHaveValue("瓦季姆");
+  await expect(page.getByLabel("第 1 句说话人")).toHaveValue("");
+  await tray.getByLabel("名字", { exact: true }).last().fill("广播");
+  await expect(page.getByLabel("第 2 句说话人")).toHaveValue("广播");
+  await page.getByRole("group", { name: "选择名字" }).getByRole("button", { name: "独白" }).click();
+  await expect(page.getByLabel("第 2 句说话人")).toHaveValue("");
 });

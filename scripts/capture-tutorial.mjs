@@ -112,8 +112,7 @@ try {
     await page.locator(".stage-sprite").focus();
     await screenshot(page, device, "sprites", [strip, actions]);
     await page.keyboard.press("Escape");
-    await strip.getByRole("button", { name: "添加人物" }).evaluate((card) => card.scrollIntoView({ inline: "end" }));
-    await screenshot(page, device, "type", [strip.getByRole("button", { name: "台词框" }), strip.getByRole("button", { name: "添加人物" })]);
+    await screenshot(page, device, "type", [tray.getByRole("tablist"), strip]);
     await page.getByLabel("标题", { exact: true }).focus();
     if (device === "mobile") await page.evaluate(() => window.scrollTo(0, 0));
     await screenshot(page, device, "title", [page.locator(".script-chapter")]);

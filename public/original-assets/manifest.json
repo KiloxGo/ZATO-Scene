@@ -1122,125 +1122,6 @@
       "url": "/original-assets/bgs/zatobgs.png"
     },
     {
-      "id": "original:sprites/garin/jacket/gjannoyed.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjannoyed",
-      "url": "/original-assets/sprites/garin/jacket/gjannoyed.png"
-    },
-    {
-      "id": "original:sprites/garin/jacket/gjdoubt.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjdoubt",
-      "url": "/original-assets/sprites/garin/jacket/gjdoubt.png"
-    },
-    {
-      "id": "original:sprites/garin/jacket/gjgrin.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjgrin",
-      "url": "/original-assets/sprites/garin/jacket/gjgrin.png"
-    },
-    {
-      "id": "original:sprites/garin/jacket/gjlaugh.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjlaugh",
-      "url": "/original-assets/sprites/garin/jacket/gjlaugh.png"
-    },
-    {
-      "id": "original:sprites/garin/jacket/gjneutral.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjneutral",
-      "url": "/original-assets/sprites/garin/jacket/gjneutral.png"
-    },
-    {
-      "id": "original:sprites/garin/jacket/gjsad.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjsad",
-      "url": "/original-assets/sprites/garin/jacket/gjsad.png"
-    },
-    {
-      "id": "original:sprites/garin/jacket/gjsmile.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjsmile",
-      "url": "/original-assets/sprites/garin/jacket/gjsmile.png"
-    },
-    {
-      "id": "original:sprites/garin/jacket/gjugh.png",
-      "kind": "sprite",
-      "group": "加林 · jacket",
-      "name": "gjugh",
-      "url": "/original-assets/sprites/garin/jacket/gjugh.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/guannoyed.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "guannoyed",
-      "url": "/original-assets/sprites/garin/uniform/guannoyed.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/gubw.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "gubw",
-      "url": "/original-assets/sprites/garin/uniform/gubw.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/gudoubt.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "gudoubt",
-      "url": "/original-assets/sprites/garin/uniform/gudoubt.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/gulaugh.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "gulaugh",
-      "url": "/original-assets/sprites/garin/uniform/gulaugh.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/guneutral.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "guneutral",
-      "url": "/original-assets/sprites/garin/uniform/guneutral.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/gupanic.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "gupanic",
-      "url": "/original-assets/sprites/garin/uniform/gupanic.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/gusmile.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "gusmile",
-      "url": "/original-assets/sprites/garin/uniform/gusmile.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/gusmirk.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "gusmirk",
-      "url": "/original-assets/sprites/garin/uniform/gusmirk.png"
-    },
-    {
-      "id": "original:sprites/garin/uniform/guugh.png",
-      "kind": "sprite",
-      "group": "加林 · uniform",
-      "name": "guugh",
-      "url": "/original-assets/sprites/garin/uniform/guugh.png"
-    },
-    {
       "id": "original:sprites/lev/lev1.png",
       "kind": "sprite",
       "group": "列夫 · 立绘",
@@ -1820,6 +1701,125 @@
       "group": "托夏 · 立绘",
       "name": "tyay",
       "url": "/original-assets/sprites/tosya/tyay.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjannoyed.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjannoyed",
+      "url": "/original-assets/sprites/garin/jacket/gjannoyed.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjdoubt.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjdoubt",
+      "url": "/original-assets/sprites/garin/jacket/gjdoubt.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjgrin.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjgrin",
+      "url": "/original-assets/sprites/garin/jacket/gjgrin.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjlaugh.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjlaugh",
+      "url": "/original-assets/sprites/garin/jacket/gjlaugh.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjneutral.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjneutral",
+      "url": "/original-assets/sprites/garin/jacket/gjneutral.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjsad.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjsad",
+      "url": "/original-assets/sprites/garin/jacket/gjsad.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjsmile.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjsmile",
+      "url": "/original-assets/sprites/garin/jacket/gjsmile.png"
+    },
+    {
+      "id": "original:sprites/garin/jacket/gjugh.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · jacket",
+      "name": "gjugh",
+      "url": "/original-assets/sprites/garin/jacket/gjugh.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/guannoyed.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "guannoyed",
+      "url": "/original-assets/sprites/garin/uniform/guannoyed.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gubw.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "gubw",
+      "url": "/original-assets/sprites/garin/uniform/gubw.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gudoubt.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "gudoubt",
+      "url": "/original-assets/sprites/garin/uniform/gudoubt.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gulaugh.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "gulaugh",
+      "url": "/original-assets/sprites/garin/uniform/gulaugh.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/guneutral.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "guneutral",
+      "url": "/original-assets/sprites/garin/uniform/guneutral.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gupanic.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "gupanic",
+      "url": "/original-assets/sprites/garin/uniform/gupanic.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gusmile.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "gusmile",
+      "url": "/original-assets/sprites/garin/uniform/gusmile.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/gusmirk.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "gusmirk",
+      "url": "/original-assets/sprites/garin/uniform/gusmirk.png"
+    },
+    {
+      "id": "original:sprites/garin/uniform/guugh.png",
+      "kind": "sprite",
+      "group": "瓦季姆 · uniform",
+      "name": "guugh",
+      "url": "/original-assets/sprites/garin/uniform/guugh.png"
     },
     {
       "id": "original:sprites/ira/jacket/ijaway.png",

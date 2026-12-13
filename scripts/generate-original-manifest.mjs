@@ -5,7 +5,7 @@ const root = new URL("../public/original-assets/", import.meta.url);
 const output = new URL("manifest.json", root);
 const characterNames = {
   asya: "阿莎雅",
-  garin: "加林",
+  garin: "瓦季姆", // Vadim Garin: the game files use his surname.
   ira: "伊拉",
   lev: "列夫",
   marina: "玛丽娜",

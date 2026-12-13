@@ -26,7 +26,8 @@ async function savedProject(page) {
 const script = (page) => page.getByRole("complementary", { name: "剧本" });
 const tray = (page) => page.getByRole("region", { name: "选中内容的设置" });
 const line = (page, number = 1) => page.getByLabel(`第 ${number} 句台词`, { exact: true });
-const done = (page) => tray(page).getByRole("button", { name: "完成", exact: true }).click();
+const tab = (page, name) => tray(page).getByRole("tab", { name, exact: true }).click();
+const done = (page) => tab(page, "这一幕");
 /** Opens an older work, exactly as a previous version stored it. */
 async function openStored(page, build) {
   await page.goto("/original-assets/manifest.json");
@@ -158,7 +159,6 @@ test("title changes, deletion and restoration are single undo steps", async ({ p
   await expect(title).toHaveValue("NEW TITLE");
   // The last entry leaves an empty page behind, never an empty work.
   await tray(page).getByRole("button", { name: "删除", exact: true }).click();
-  await tray(page).getByRole("button", { name: "完成", exact: true }).click().catch(() => undefined);
   await expect(line(page)).toBeVisible();
 });
 
@@ -225,7 +225,9 @@ test("text settings apply to the whole work unless limited to one scene", async 
 
 test("every part of a scene can be reached, changed and removed from the tray", async ({ page }) => {
   await ready(page);
-  await done(page);
+  // Every kind of setting is in sight from the start, whatever is open.
+  for (const name of ["这一幕", "背景", "人物", "头像", "名字", "日期", "飘雪", "台词框"]) await expect(tray(page).getByRole("tab", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  await tab(page, "飘雪");
   await tray(page).getByRole("button", { name: "下雪" }).click();
   await page.getByRole("spinbutton", { name: "密度数值" }).fill("70");
   await done(page);
@@ -235,7 +237,8 @@ test("every part of a scene can be reached, changed and removed from the tray", 
   await page.getByRole("button", { name: "画面上的日期" }).click();
   await tray(page).getByLabel("文字", { exact: true }).fill("一月 一日");
   await tray(page).getByRole("button", { name: "不要日期" }).click();
-  await tray(page).getByRole("button", { name: "添加头像" }).click();
+  await expect(tray(page).getByRole("button", { name: "添加日期" })).toBeVisible();
+  await tab(page, "头像");
   await page.getByRole("group", { name: "头像的表情" }).getByRole("button", { name: "calm", exact: true }).click();
   await expect(page.getByRole("button", { name: "画面上的头像" })).toBeVisible();
   await page.keyboard.press("Escape");

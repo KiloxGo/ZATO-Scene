@@ -32,5 +32,5 @@ export function describeFigure(group: string) {
 }
 
 // Everyday faces first; blurred and colourless effect frames last.
-const rank = (name: string) => /neutral/.test(name) ? 0 : /blur|bw|gray|_red$|^fbod/.test(name) ? 2 : 1;
+const rank = (name: string) => /neutral/.test(name) ? 0 : /blur|bw|gray|_red$|^(fbodgray|red|despairr|blank)$/.test(name) ? 2 : 1;
 export const byEverydayFace = (a: OriginalAsset, b: OriginalAsset) => rank(a.name) - rank(b.name);
